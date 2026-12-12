@@ -58,7 +58,7 @@ sourceSets.main.resources {
 //          items/<item>.json = minecraft:special model of type geckolib:geckolib
 //      models/item/<item>.json with "loader": "neoforge:separate_transforms" (base = a GeckoLib model, perspectives.gui
 //          = the inventory sprite, tools/modelgen/display.py) -> the base converted as above; items/<item>.json selects
-//          on the display context: GUIs draw the sprite model unless the stack has modernarmory:render_3d
+//          on the display context: GUIs draw the sprite model unless the stack has turtsarmory:render_3d
 //      any other model is copied; models/item/<item>.json also gets items/<item>.json = minecraft:model
 //    (an items/<item>.json in versions/26.3/src/main/resources replaces the generated definition)
 //  - assets/<ns>/lang/*.json   -> merged with src/main/lang-overlay/<ns>/*.json (26.3-only keys)
@@ -189,7 +189,8 @@ repositories {
 }
 
 base {
-    archivesName = mod_id
+    // The mod id was "modernarmory" until 1.2.0; the jar keeps that name so older installers still replace it.
+    archivesName = 'modernarmory'
 }
 
 // Mojang ships Java 25 to end users in 26.3, so mods should target Java 25.

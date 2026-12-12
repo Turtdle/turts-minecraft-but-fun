@@ -87,8 +87,8 @@ final class AutoTestTour {
             cmd("clear @s");
             cmd("gamemode survival");
             cmd("tp @s 0.5 -60 0.5 180 0");
-            cmd("give @s modernarmory:" + id);
-            cmd("give @s modernarmory:" + spec.cartridge().ammoItemId() + " " + ammo);
+            cmd("give @s turtsarmory:" + id);
+            cmd("give @s turtsarmory:" + spec.cartridge().ammoItemId() + " " + ammo);
             mc.setCameraEntity(mc.player);
             mc.options.hideGui = false;
             mc.options.setCameraType(CameraType.FIRST_PERSON);

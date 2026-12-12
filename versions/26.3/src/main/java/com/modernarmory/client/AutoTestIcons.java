@@ -22,10 +22,10 @@ final class AutoTestIcons {
     static final int LENGTH = 40;
     private static final String[] HOTBAR = {
             "m4",
-            "m4[modernarmory:attachments={OPTIC:\"red_dot\"}]",
-            "m4[modernarmory:attachments={OPTIC:\"acog\",MUZZLE:\"suppressor_556\",UNDERBARREL:\"vertical_grip\"}]",
-            "m4[modernarmory:attachments={OPTIC:\"sniper_scope\",UNDERBARREL:\"bipod\",MAGAZINE:\"pmag_40\"}]",
-            "m4[modernarmory:attachments={OPTIC:\"holographic\",MUZZLE:\"compensator_556\",SIDE:\"laser\",STOCK:\"stock_ctr\"}]",
+            "m4[turtsarmory:attachments={OPTIC:\"red_dot\"}]",
+            "m4[turtsarmory:attachments={OPTIC:\"acog\",MUZZLE:\"suppressor_556\",UNDERBARREL:\"vertical_grip\"}]",
+            "m4[turtsarmory:attachments={OPTIC:\"sniper_scope\",UNDERBARREL:\"bipod\",MAGAZINE:\"pmag_40\"}]",
+            "m4[turtsarmory:attachments={OPTIC:\"holographic\",MUZZLE:\"compensator_556\",SIDE:\"laser\",STOCK:\"stock_ctr\"}]",
             "ak47",
             "awm",
             "glock17",
@@ -35,7 +35,7 @@ final class AutoTestIcons {
     static void script(int t0) {
         at(t0 + 1, () -> {
             cmd("gamemode creative"); cmd("clear @s");
-            for (String g : HOTBAR) cmd("give @s modernarmory:" + g);
+            for (String g : HOTBAR) cmd("give @s turtsarmory:" + g);
         });
         at(t0 + 8, () -> shot("icons_hotbar"));
         at(t0 + 10, () -> AutoTest.mc().gui.setScreen(new InventoryScreen(AutoTest.mc().player)));

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "turtsarmory:steel_ingot"
+    },
+    {
+      "item": "turtsarmory:steel_ingot"
+    },
+    {
+      "item": "minecraft:white_wool"
+    },
+    {
+      "item": "minecraft:iron_nugget"
+    }
+  ],
+  "result": {
+    "id": "turtsarmory:suppressor_762_short",
+    "count": 1
+  }
+}

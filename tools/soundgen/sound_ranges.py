@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 MOD_SOUNDS = ROOT / "src/main/java/com/modernarmory/registry/ModSounds.java"
-SOUNDS_JSON = ROOT / "src/main/resources/assets/modernarmory/sounds.json"
+SOUNDS_JSON = ROOT / "src/main/resources/assets/turtsarmory/sounds.json"
 # loudest volume each of these is played at (grep playSound ... ModSounds.X, <volume>)
 VOLUME = {"flashbang": 4.0, "drone_detonation": 4.0}
 

@@ -77,7 +77,7 @@ public class DroneEntity extends Entity implements GeoEntity {
     private static final EntityDataAccessor<Integer> ARM = SynchedEntityData.defineId(DroneEntity.class, EntityDataSerializers.INT);
 
     /** Keeps the chunks around a flying drone loaded (and ticking) even when it is far from any player. */
-    private static final TicketType<ChunkPos> TICKET = TicketType.create("modernarmory_drone", Comparator.comparingLong(ChunkPos::toLong), 60);
+    private static final TicketType<ChunkPos> TICKET = TicketType.create("turtsarmory_drone", Comparator.comparingLong(ChunkPos::toLong), 60);
     private static final RawAnimation FLIGHT = RawAnimation.begin().thenLoop("flight");
     private static final RawAnimation ARMED = RawAnimation.begin().thenLoop("armed");
 

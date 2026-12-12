@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "turtsarmory:m4",
+    "minecraft:redstone"
+  ],
+  "result": {
+    "id": "turtsarmory:m4a1",
+    "count": 1
+  }
+}

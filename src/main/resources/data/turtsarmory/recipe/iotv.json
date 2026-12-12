@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "F F",
+    "PFP",
+    "RFR"
+  ],
+  "key": {
+    "F": {
+      "item": "turtsarmory:aramid_fabric"
+    },
+    "P": {
+      "item": "turtsarmory:ceramic_plate"
+    },
+    "R": {
+      "item": "turtsarmory:rifle_plate"
+    }
+  },
+  "result": {
+    "id": "turtsarmory:iotv",
+    "count": 1
+  }
+}

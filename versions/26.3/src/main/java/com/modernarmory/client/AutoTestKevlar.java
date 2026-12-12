@@ -140,7 +140,7 @@ final class AutoTestKevlar {
         at(t0 + STANDS_AT + 78, () -> look(150, 12));
         at(t0 + STANDS_AT + 88, () -> shot("62_kevlar_angle"));
         at(t0 + STANDS_AT + 90, () -> {
-            cmd("kill @e[type=!player]"); cmd("clear @s"); cmd("give @s modernarmory:m4");
+            cmd("kill @e[type=!player]"); cmd("clear @s"); cmd("give @s turtsarmory:m4");
             cmd("tp @s 0.5 -60 0.5 180 0");
         });
         at(t0 + STANDS_AT + 93, () -> server(sp -> {

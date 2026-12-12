@@ -22,7 +22,7 @@ public final class Config {
             .define("creativeInfiniteAmmo", true);
 
     public static final ModConfigSpec.IntValue BULLET_DODGE_COOLDOWN_SECONDS = BUILDER
-            .comment("Endermen (entity tag modernarmory:dodges_first_bullet) teleport away from the first bullet; for this many seconds after that, bullets hit them")
+            .comment("Endermen (entity tag turtsarmory:dodges_first_bullet) teleport away from the first bullet; for this many seconds after that, bullets hit them")
             .defineInRange("bulletDodgeCooldownSeconds", 30, 0, 3600);
 
     public static final ModConfigSpec.BooleanValue GRENADES_BREAK_BLOCKS = BUILDER

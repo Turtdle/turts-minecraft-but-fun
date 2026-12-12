@@ -27,7 +27,7 @@ final class AutoTestIronSights {
         int t = t0 + 10;
         for (String gun : GUNS) {
             at(t, () -> {
-                cmd("clear @s"); cmd("gamemode creative"); cmd("give @s modernarmory:" + gun);
+                cmd("clear @s"); cmd("gamemode creative"); cmd("give @s turtsarmory:" + gun);
                 cmd("fill -3 -60 -6 3 -55 3 minecraft:air"); cmd("tp @s 0.5 -60 0.5 180 0");
             });
             at(t + 4, () -> {

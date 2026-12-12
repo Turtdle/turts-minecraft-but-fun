@@ -13,7 +13,7 @@ import numpy as np
 import soundfile as sf
 
 SR = 44100
-OUT = Path(__file__).resolve().parents[2] / "src/main/resources/assets/modernarmory/sounds"
+OUT = Path(__file__).resolve().parents[2] / "src/main/resources/assets/turtsarmory/sounds"
 
 
 def t(sec):

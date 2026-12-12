@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "turtsarmory:block/drone_relay"
+    },
+    "facing=east": {
+      "model": "turtsarmory:block/drone_relay",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "turtsarmory:block/drone_relay",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "turtsarmory:block/drone_relay",
+      "y": 270
+    }
+  }
+}

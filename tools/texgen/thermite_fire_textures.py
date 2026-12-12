@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-OUT = Path(__file__).resolve().parents[2] / "src/main/resources/assets/modernarmory/textures/block"
+OUT = Path(__file__).resolve().parents[2] / "src/main/resources/assets/turtsarmory/textures/block"
 SIZE = 16
 FRAMES = 32
 LEVELS = 36                        # heat levels; 0 = no flame

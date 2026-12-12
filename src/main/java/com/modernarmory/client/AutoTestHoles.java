@@ -18,11 +18,11 @@ import net.minecraft.client.Minecraft;
 final class AutoTestHoles {
     private static final String[] BLOCKS = {"stone", "oak_planks", "iron_block", "glass", "dirt", "white_wool"};
     private static final int SHOTS = 2, SPACING = 4, ROWS = BulletHoles.STYLES;
-    static final int LENGTH = 20 + ROWS * BLOCKS.length * SHOTS * SPACING + 40;
+    static final int LENGTH = 28 + ROWS * BLOCKS.length * SHOTS * SPACING + 40;
 
     static void script(int t0) {
         at(t0, () -> {
-            cmd("clear @s"); cmd("gamemode creative"); cmd("time set noon"); cmd("give @s modernarmory:m4");
+            cmd("clear @s"); cmd("gamemode creative"); cmd("time set noon"); cmd("give @s turtsarmory:m4");
             cmd("fill 6 -60 -6 13 -55 6 minecraft:air");
             for (int row = 0; row < ROWS; row++)
                 for (int col = 0; col < BLOCKS.length; col++)
@@ -31,7 +31,7 @@ final class AutoTestHoles {
             Config.BULLETS_BREAK_GLASS.set(false); // keep the glass to show its holes
         });
         at(t0 + 4, () -> Minecraft.getInstance().player.getInventory().selected = 0);
-        int t = t0 + 20;
+        int t = t0 + 28; // the M4 pulled out at t0 + 4 is cocked by then
         for (int row = 0; row < ROWS; row++)
             for (int col = 0; col < BLOCKS.length; col++)
                 for (int k = 0; k < SHOTS; k++) {

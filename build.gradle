@@ -36,7 +36,8 @@ repositories {
 }
 
 base {
-    archivesName = mod_id
+    // The mod id was "modernarmory" until 1.2.0; the jar keeps that name so older installers still replace it.
+    archivesName = 'modernarmory'
 }
 
 // Mojang ships Java 21 to end users in 1.21.1, so mods should target Java 21.

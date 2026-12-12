@@ -23,8 +23,8 @@ final class AutoTestGrenadeFlight {
 
     static void script(int t0) {
         at(t0, () -> {
-            cmd("kill @e[type=modernarmory:grenade]"); cmd("kill @e[type=minecraft:armor_stand,tag=nadecam]");
-            cmd("clear @s"); cmd("give @s modernarmory:grenade_m67 4"); cmd("gamemode creative"); cmd("time set noon");
+            cmd("kill @e[type=turtsarmory:grenade]"); cmd("kill @e[type=minecraft:armor_stand,tag=nadecam]");
+            cmd("clear @s"); cmd("give @s turtsarmory:grenade_m67 4"); cmd("gamemode creative"); cmd("time set noon");
             cmd("tp @s 0.5 -60 0.5 180 0"); cmd("fill -4 -60 -14 8 -54 2 minecraft:air");
             cmd("summon minecraft:armor_stand 6.5 -60.2 -4.5 {Invisible:1b,NoGravity:1b,Marker:1b,Tags:[\"nadecam\"],Rotation:[90f,-4f]}");
         });
@@ -58,7 +58,7 @@ final class AutoTestGrenadeFlight {
             AutoTest.setHudHidden(true);
         });
         at(t0 + 68, () -> shot("51b_nade_resting_top"));
-        at(t0 + 70, () -> { AutoTest.setHudHidden(false); cmd("kill @e[type=modernarmory:grenade]");
+        at(t0 + 70, () -> { AutoTest.setHudHidden(false); cmd("kill @e[type=turtsarmory:grenade]");
             cmd("tp @s 0.5 -60 0.5 180 0"); });
     }
 

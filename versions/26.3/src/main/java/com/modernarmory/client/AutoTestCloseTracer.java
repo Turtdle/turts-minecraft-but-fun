@@ -26,7 +26,7 @@ final class AutoTestCloseTracer {
     static void script(int t0) {
         at(t0 + 1, () -> {
             cmd("gamemode creative"); cmd("clear @s"); cmd("time set midnight");
-            cmd("give @s modernarmory:m4a1"); cmd("give @s modernarmory:ammo_556_tracer 64");
+            cmd("give @s turtsarmory:m4a1"); cmd("give @s turtsarmory:ammo_556_tracer 64");
             cmd("tp @s 0.5 -60 0.5 0 0");
             cmd("fill -3 -61 6 3 -56 6 minecraft:stone"); // a wall 5.5 m in front
         });

@@ -523,7 +523,7 @@ def _loudness_match(x, target_rms=0.12):
 def _current(name, seed):
     """Today's in-game sound, read from the mod's assets (for the reference track)."""
     files = {"556": "m4_fire", "9mm_pistol": "fire_9mm_pistol", "762": "fire_762", "300wm": "fire_300wm", "12ga": "fire_12ga"}
-    base = ROOT / "src/main/resources/assets/modernarmory/sounds"
+    base = ROOT / "src/main/resources/assets/turtsarmory/sounds"
     cands = sorted(base.glob(files[name] + "_[0-9].ogg"))
     data, sr = sf.read(cands[seed % len(cands)])
     if data.ndim > 1:

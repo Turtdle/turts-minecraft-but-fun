@@ -16,7 +16,7 @@ import net.minecraft.world.phys.BlockHitResult;
 
 /** A workbench for fitting attachments, used like a crafting table. */
 public class GunsmithTableBlock extends Block {
-    private static final Component TITLE = Component.translatable("container.modernarmory.gunsmith");
+    private static final Component TITLE = Component.translatable("container.turtsarmory.gunsmith");
 
     public GunsmithTableBlock(Properties properties) {
         super(properties);

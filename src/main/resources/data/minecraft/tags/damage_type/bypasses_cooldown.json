@@ -1,7 +1,7 @@
 {
   "replace": false,
   "values": [
-    "modernarmory:bullet",
-    "modernarmory:bullet_direct"
+    "turtsarmory:bullet",
+    "turtsarmory:bullet_direct"
   ]
 }

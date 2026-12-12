@@ -44,7 +44,7 @@ final class AutoTestHipSpread {
 
     private static void group(int t0, int xp) {
         at(t0, () -> {
-            cmd("clear @s"); cmd("gamemode creative"); cmd("give @s modernarmory:glock17"); cmd("gunmastery set @s glock17 " + xp);
+            cmd("clear @s"); cmd("gamemode creative"); cmd("give @s turtsarmory:glock17"); cmd("gunmastery set @s glock17 " + xp);
             cmd("fill -6 -61 -12 6 -52 3 minecraft:air");
             cmd("fill -6 -61 -" + (RANGE + 1) + " 6 -52 -" + (RANGE + 1) + " minecraft:stone");
             cmd("tp @s 0.5 -60 0.5 180 0");

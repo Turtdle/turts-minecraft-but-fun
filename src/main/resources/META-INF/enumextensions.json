@@ -2,7 +2,7 @@
   "entries": [
     {
       "enum": "net/minecraft/client/model/HumanoidModel$ArmPose",
-      "name": "MODERNARMORY_FLASHED",
+      "name": "TURTSARMORY_FLASHED",
       "constructor": "(ZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
       "parameters": {"class": "com/modernarmory/client/FlashCover", "field": "ARM_POSE"}
     }

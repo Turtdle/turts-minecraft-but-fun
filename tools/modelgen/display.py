@@ -7,7 +7,7 @@ Write every gun's item model JSON (models/item/<gun>.json) display transforms.
 
 Single source of truth:
   * First / third person framing per VIEW CLASS (RIFLE, PISTOL, HEAVY) lives in
-    src/main/resources/assets/modernarmory/view_classes.json. The game reads the same file
+    src/main/resources/assets/turtsarmory/view_classes.json. The game reads the same file
     (ViewClass.java) for the aim-down-sights maths, so a mod-wide framing change is one edit
     there + running this script.
   * Which class each gun uses, and optional hand-tuned inventory / item-frame / ground transforms,
@@ -24,7 +24,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
-ASSETS = ROOT / "src" / "main" / "resources" / "assets" / "modernarmory"
+ASSETS = ROOT / "src" / "main" / "resources" / "assets" / "turtsarmory"
 VIEW_CLASSES = ASSETS / "view_classes.json"
 ITEMS = HERE / "display_items.json"
 HAND_SLOTS = ("thirdperson_righthand", "thirdperson_lefthand", "firstperson_righthand", "firstperson_lefthand")
@@ -83,7 +83,7 @@ SPRITE_LOADER = "neoforge:separate_transforms"
 
 def sprite_model(item: str) -> dict:
     """models/item/icon/<item>.json: the flat inventory sprite (textures/item/icon/<item>.png, item_icons.py)."""
-    return {"parent": "minecraft:item/generated", "textures": {"layer0": f"modernarmory:item/icon/{item}"}}
+    return {"parent": "minecraft:item/generated", "textures": {"layer0": f"turtsarmory:item/icon/{item}"}}
 
 
 def item_model(gun: str, entry: dict, classes: dict) -> dict:
@@ -91,9 +91,9 @@ def item_model(gun: str, entry: dict, classes: dict) -> dict:
     2D sprite. 1.21.1 reads NeoForge's separate_transforms loader directly; the 26.3 build turns it into an
     item definition that selects on the display context (versions/26.3/build.gradle)."""
     if "parent" in entry:
-        return {"parent": f"modernarmory:item/{entry['parent']}"}
+        return {"parent": f"turtsarmory:item/{entry['parent']}"}
     return {"loader": SPRITE_LOADER, "gui_light": "front", "base": geo_model(gun, entry, classes),
-            "perspectives": {"gui": {"parent": f"modernarmory:item/icon/{gun}"}}}
+            "perspectives": {"gui": {"parent": f"turtsarmory:item/icon/{gun}"}}}
 
 
 def geo_model(gun: str, entry: dict, classes: dict) -> dict:

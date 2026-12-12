@@ -49,21 +49,21 @@ final class AutoTestMultiplayer {
             cmd("tp @s 0.5 -60 0.5 180 0"); cmd("time set noon"); cmd("gunmastery set @s m4a1 0");
         });
         at(26, () -> {
-            cmd("give @s modernarmory:m4a1"); cmd("give @s modernarmory:ammo_556 64"); // full auto: a burst over the network
+            cmd("give @s turtsarmory:m4a1"); cmd("give @s turtsarmory:ammo_556 64"); // full auto: a burst over the network
             cmd("summon villager 0.5 -60 -4.5 {NoAI:1b}");
         });
         // 1) shoot the villager
         at(34, () -> { select(0); look(180, 8); ammoBefore = ammo();
             sentBefore = ShotPredictor.sent; acceptedBefore = ShotPredictor.accepted; refusedBefore = ShotPredictor.refused; });
-        at(36, () -> mc.options.keyAttack.setDown(true));
-        at(44, () -> mc.options.keyAttack.setDown(false));
-        for (int t = 36; t < 58; t++) at(t, () -> {
+        at(50, () -> mc.options.keyAttack.setDown(true)); // the M4A1 (in hand from ~27) is cocked by then
+        at(58, () -> mc.options.keyAttack.setDown(false));
+        for (int t = 50; t < 72; t++) at(t, () -> {
             for (var b : mc.level.getEntitiesOfClass(com.modernarmory.entity.BulletEntity.class, mc.player.getBoundingBox().inflate(64))) {
                 if (ShotPredictor.isPredicted(b)) predictedSeen++;
                 else if (b.getOwner() == mc.player) ownServerCopies++;
             }
         });
-        at(60, () -> {
+        at(74, () -> {
             LivingEntity v = villager();
             check("shots hurt the villager (server hit, synced health)", v == null || !v.isAlive() || v.getHealth() < 20,
                     v == null ? "villager gone (killed)" : "health " + v.getHealth());
@@ -83,10 +83,10 @@ final class AutoTestMultiplayer {
                     "hud " + hud + ", gun " + ammoFired + ", fired " + (ammoBefore - ammoFired));
         });
         // 2) reload
-        at(62, () -> PacketDistributor.sendToServer(new GunActionPayload(GunHandler.ACTION_RELOAD)));
+        at(76, () -> PacketDistributor.sendToServer(new GunActionPayload(GunHandler.ACTION_RELOAD)));
         at(130, () -> check("reload refilled the magazine", ammo() > ammoFired, ammoFired + " -> " + ammo()));
         // 3) a frag grenade, thrown overhand
-        at(132, () -> { cmd("kill @e[type=villager]"); cmd("give @s modernarmory:grenade_m67"); });
+        at(132, () -> { cmd("kill @e[type=villager]"); cmd("give @s turtsarmory:grenade_m67"); });
         at(136, () -> { select(2); look(180, -10); });
         at(138, () -> mc.options.keyAttack.setDown(true));
         at(150, () -> mc.options.keyAttack.setDown(false));
@@ -94,16 +94,16 @@ final class AutoTestMultiplayer {
                 mc.player.getBoundingBox().inflate(40)).isEmpty());
         at(176, () -> check("thrown grenade seen by the client", grenadeSeen, ""));
         // 4) a flashbang at your feet, looking at it
-        at(240, () -> { cmd("clear @s modernarmory:grenade_m67"); cmd("give @s modernarmory:grenade_m84"); });
+        at(240, () -> { cmd("clear @s turtsarmory:grenade_m67"); cmd("give @s turtsarmory:grenade_m84"); });
         at(244, () -> { select(2); look(180, 60); });
         at(246, () -> mc.options.keyUse.setDown(true));
         at(256, () -> mc.options.keyUse.setDown(false));
         for (int t = 256; t < 330; t++) at(t, () -> flashMax = Math.max(flashMax, FlashbangOverlay.current()));
         at(332, () -> check("flashbang whited the screen out (server packet)", flashMax > 0.9f, "peak " + flashMax));
         // 5) armour, gun limit, heavy load
-        at(334, () -> { cmd("clear @s"); cmd("item replace entity @s armor.chest with modernarmory:iotv");
-            cmd("item replace entity @s armor.head with modernarmory:ech_helmet"); });
-        at(338, () -> { cmd("give @s modernarmory:m4"); cmd("give @s modernarmory:m590"); cmd("give @s modernarmory:glock17"); });
+        at(334, () -> { cmd("clear @s"); cmd("item replace entity @s armor.chest with turtsarmory:iotv");
+            cmd("item replace entity @s armor.head with turtsarmory:ech_helmet"); });
+        at(338, () -> { cmd("give @s turtsarmory:m4"); cmd("give @s turtsarmory:m590"); cmd("give @s turtsarmory:glock17"); });
         at(370, () -> {
             check("IOTV worn (equipment synced)", mc.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).getItem()
                     instanceof com.modernarmory.armor.KevlarWearable, "");

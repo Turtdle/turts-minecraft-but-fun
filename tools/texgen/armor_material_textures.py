@@ -14,7 +14,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-ASSETS = ROOT / "src" / "main" / "resources" / "assets" / "modernarmory"
+ASSETS = ROOT / "src" / "main" / "resources" / "assets" / "turtsarmory"
 TEX = ASSETS / "textures" / "item"
 MODELS = ASSETS / "models" / "item"
 
@@ -69,7 +69,7 @@ def plate(face, rim, label=None):
 
 
 def item_model(name):
-    return {"parent": "minecraft:item/generated", "textures": {"layer0": f"modernarmory:item/{name}"}}
+    return {"parent": "minecraft:item/generated", "textures": {"layer0": f"turtsarmory:item/{name}"}}
 
 
 def main():

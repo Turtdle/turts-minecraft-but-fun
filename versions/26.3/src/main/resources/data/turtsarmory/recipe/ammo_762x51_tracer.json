@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "turtsarmory:ammo_762x51",
+    "turtsarmory:ammo_762x51",
+    "turtsarmory:ammo_762x51",
+    "turtsarmory:ammo_762x51",
+    "turtsarmory:ammo_762x51",
+    "turtsarmory:ammo_762x51",
+    "turtsarmory:ammo_762x51",
+    "turtsarmory:ammo_762x51",
+    "minecraft:glowstone_dust"
+  ],
+  "result": {
+    "id": "turtsarmory:ammo_762x51_tracer",
+    "count": 8
+  }
+}

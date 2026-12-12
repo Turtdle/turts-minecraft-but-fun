@@ -29,7 +29,7 @@ import display  # noqa: E402
 import sprite  # noqa: E402
 
 ROOT = HERE.parent.parent
-ASSETS = ROOT / "src" / "main" / "resources" / "assets" / "modernarmory"
+ASSETS = ROOT / "src" / "main" / "resources" / "assets" / "turtsarmory"
 OUT = ASSETS / "textures" / "item" / "icon"
 MODELS_DOC = ROOT / "docs" / "firearms" / "models.json"
 SIZE = 32

@@ -35,6 +35,9 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * {@link ShotAckPayload}; it also keeps this side's ammo and reload state right ({@link GunStatePayload}).
  * Hits are still decided by the server, against targets rewound to where you saw them (ballistics.LagCompensation).
  *
+ * <p>A gun that is pulled out is cocked first ({@link GunSpec#drawTicks()}: its "draw" animation and sound play here
+ * at once, everyone else gets them from the server); the trigger is held until it is done, as on the server.
+ *
  * <p>A refused shot (rarely: the server saw the gun empty or reloading) has already shown; its ack puts the ammo count back.
  */
 public final class ShotPredictor {
@@ -57,6 +60,10 @@ public final class ShotPredictor {
     private static int confirmedAmmo, outstanding, sinceConfirm = Integer.MAX_VALUE / 2;
     private static boolean infinite, reloading, interruptible;
     private static int reloadWait;
+    /** Ticks until the gun just pulled out is cocked; the trigger is held until then. */
+    private static int drawLeft;
+    /** Its draw animation hasn't started yet (a brand-new gun gets its animation id from the server a tick later). */
+    private static boolean drawAnimPending;
     /** Client-only entity ids, negative so they never meet the server's. */
     private static int nextPredictedId = -1_000_000;
     /** For tests: shots fired here, and the server's answers. */
@@ -77,9 +84,16 @@ public final class ShotPredictor {
         if (p != player) reset(p);
         sinceConfirm++;
         if (reloadWait > 0) reloadWait--;
+        if (drawLeft > 0) drawLeft--;
         ItemStack stack = p.getMainHandItem();
         boolean click = clicked;
         clicked = false;
+        if (!(stack.getItem() instanceof GunItem)) { // put away: the next gun pulled out is cocked again (as on the server)
+            slot = -1;
+            item = null;
+            drawLeft = 0;
+            drawAnimPending = false;
+        }
         if (!(stack.getItem() instanceof GunItem gun) || !ready) {
             trigger.held = false;
             trigger.stopBurst();
@@ -95,13 +109,18 @@ public final class ShotPredictor {
             sinceConfirm = Integer.MAX_VALUE / 2;
             reloading = false;
             trigger.stopBurst();
+            startDraw(gun);
+        }
+        if (drawAnimPending && drawLeft > 0 && GunAnimations.hasId(stack)) {
+            GunAnimations.playLocal(gun, stack, GunAnimations.DRAW);
+            drawAnimPending = false;
         }
 
         trigger.held = held;
         boolean pressed = (held && !prevHeld) || click;
         boolean tap = pressed && !held; // pressed and let go within the tick: one round
         prevHeld = held;
-        if (reloadWait > 0 || (reloading && !(pressed && interruptible))) {
+        if (reloadWait > 0 || drawLeft > 0 || (reloading && !(pressed && interruptible))) {
             if (!held) trigger.stopBurst();
             cooldown = Math.max(0, cooldown - TICK);
             return;
@@ -128,6 +147,14 @@ public final class ShotPredictor {
         cooldown = Math.max(0, cooldown - TICK);
     }
 
+    /** A gun was just pulled out: cock it (its draw sound now, the animation as soon as the stack has its id). */
+    private static void startDraw(GunItem gun) {
+        drawLeft = gun.spec().drawTicks();
+        drawAnimPending = drawLeft > 0;
+        SoundSet sounds = gun.spec().sounds();
+        if (drawLeft > 0 && sounds.draw() != null) ClientState.playOwnSound(sounds.draw().get(), 1.0f, 1.0f, 0f);
+    }
+
     private static void reset(LocalPlayer p) {
         player = p;
         slot = -1;
@@ -136,6 +163,8 @@ public final class ShotPredictor {
         sinceConfirm = Integer.MAX_VALUE / 2;
         reloading = interruptible = infinite = false;
         reloadWait = 0;
+        drawLeft = 0;
+        drawAnimPending = false;
         cooldown = 0;
         prevHeld = false;
         trigger.held = false;
@@ -201,6 +230,10 @@ public final class ShotPredictor {
         reloadWait = 0;
         reloading = s.reloading();
         interruptible = s.interruptible();
+        if (reloading && s.slot() == slot) { // the reload chambers a round itself (the server stopped cocking too)
+            drawLeft = 0;
+            drawAnimPending = false;
+        }
         infinite = s.infinite();
         if (s.slot() == slot && outstanding == 0) {
             confirmedAmmo = s.ammo();
@@ -217,6 +250,11 @@ public final class ShotPredictor {
     /** Whether this is one of our predicted bullets (a client-only entity) rather than one the server sent. */
     public static boolean isPredicted(Entity e) {
         return e.getId() < 0;
+    }
+
+    /** For tests: ticks until the gun just pulled out is cocked. */
+    static int drawLeft() {
+        return drawLeft;
     }
 
     /** For tests: shots sent and not yet answered. */

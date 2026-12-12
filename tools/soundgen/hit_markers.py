@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from make_sounds import OUT, SR  # noqa: E402
 from shot_styles import _band, _env  # noqa: E402
 
-SOUNDS_JSON = Path(__file__).resolve().parents[2] / "src/main/resources/assets/modernarmory/sounds.json"
+SOUNDS_JSON = Path(__file__).resolve().parents[2] / "src/main/resources/assets/turtsarmory/sounds.json"
 
 
 @dataclass(frozen=True)
@@ -90,7 +90,7 @@ def main():
         print("wrote", name)
     data = json.load(open(SOUNDS_JSON, encoding="utf-8"))
     for name in ("hit_body", "hit_head"):
-        data[name] = {"subtitle": f"subtitles.modernarmory.{name}", "sounds": [{"name": f"modernarmory:{name}", "volume": 0.6}]}
+        data[name] = {"subtitle": f"subtitles.turtsarmory.{name}", "sounds": [{"name": f"turtsarmory:{name}", "volume": 0.6}]}
     json.dump(data, open(SOUNDS_JSON, "w", encoding="utf-8"), indent=2)
     __import__("sound_ranges").main()  # keep other players' hearing distances (sound_ranges.py)
 

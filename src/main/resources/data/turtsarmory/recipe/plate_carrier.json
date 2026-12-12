@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "F F",
+    "RFR",
+    "FFF"
+  ],
+  "key": {
+    "F": {
+      "item": "turtsarmory:aramid_fabric"
+    },
+    "R": {
+      "item": "turtsarmory:rifle_plate"
+    }
+  },
+  "result": {
+    "id": "turtsarmory:plate_carrier",
+    "count": 1
+  }
+}

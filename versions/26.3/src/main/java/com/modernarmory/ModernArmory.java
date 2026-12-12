@@ -12,27 +12,27 @@ import com.modernarmory.registry.ModPlayerData;
 import com.modernarmory.registry.ModSounds;
 import com.mojang.logging.LogUtils;
 
+import java.util.List;
+
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.registries.DeferredRegister;
 
 @Mod(ModernArmory.MODID)
 public class ModernArmory {
-    public static final String MODID = "modernarmory";
+    public static final String MODID = "turtsarmory";
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public ModernArmory(IEventBus modEventBus, ModContainer modContainer) {
-        ModDataComponents.COMPONENTS.register(modEventBus);
-        ModBlocks.BLOCKS.register(modEventBus);
-        com.modernarmory.registry.ModBlockEntities.BLOCK_ENTITIES.register(modEventBus);
-        ModItems.ITEMS.register(modEventBus);
-        ModMenus.MENUS.register(modEventBus);
-        ModEntities.ENTITIES.register(modEventBus);
-        ModSounds.SOUNDS.register(modEventBus);
-        ModPlayerData.TYPES.register(modEventBus);
-        ModCreativeTabs.TABS.register(modEventBus);
+        List<DeferredRegister<?>> registers = List.of(ModDataComponents.COMPONENTS, ModBlocks.BLOCKS,
+                com.modernarmory.registry.ModBlockEntities.BLOCK_ENTITIES, ModItems.ITEMS, ModMenus.MENUS, ModEntities.ENTITIES,
+                ModSounds.SOUNDS, ModPlayerData.TYPES, ModCreativeTabs.TABS);
+        registers.forEach(r -> r.register(modEventBus));
+        LegacyId.aliasAll(modEventBus, registers);
+        LegacyId.migrateConfigs();
         modContainer.registerConfig(ModConfig.Type.LOCAL, Config.SPEC);
     }
 

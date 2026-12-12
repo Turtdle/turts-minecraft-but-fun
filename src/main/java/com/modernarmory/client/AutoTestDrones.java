@@ -34,13 +34,13 @@ final class AutoTestDrones {
     static void script(int t0) {
         Minecraft mc = Minecraft.getInstance();
         at(t0, () -> {
-            cmd("kill @e[type=modernarmory:drone]"); cmd("kill @e[type=minecraft:husk]"); cmd("clear @s");
+            cmd("kill @e[type=turtsarmory:drone]"); cmd("kill @e[type=minecraft:husk]"); cmd("clear @s");
             cmd("difficulty easy"); cmd("time set 6000"); cmd("tp @s 0.5 -60 0.5 180 0");
             cmd("fill -6 -60 -16 6 -45 -2 minecraft:air"); // a clear flying area in front (keeps the backstop wall)
-            cmd("give @s modernarmory:drone_controller");
-            cmd("give @s modernarmory:drone_scout");
-            cmd("give @s modernarmory:drone_fpv");
-            cmd("give @s modernarmory:drone_fpv");
+            cmd("give @s turtsarmory:drone_controller");
+            cmd("give @s turtsarmory:drone_scout");
+            cmd("give @s turtsarmory:drone_fpv");
+            cmd("give @s turtsarmory:drone_fpv");
             cmd("summon minecraft:husk -4 -60 -12 {NoAI:1b,PersistenceRequired:1b}");
             cmd("summon minecraft:husk -5 -60 -13 {NoAI:1b,PersistenceRequired:1b}");
         });
@@ -84,15 +84,15 @@ final class AutoTestDrones {
             cmd("fill 22 -60 -26 41 -58 -24 minecraft:air"); // the bend, going west
             cmd("tp @s 40.5 -60 3 180 0");
         });
-        at(t0 + 190, () -> { cmd("tp @e[type=modernarmory:drone] 40.5 -59.4 -3"); AutoTestPilot.flyTo(new Vec3(40.5, -59.4, -3), 6); });
+        at(t0 + 190, () -> { cmd("tp @e[type=turtsarmory:drone] 40.5 -59.4 -3"); AutoTestPilot.flyTo(new Vec3(40.5, -59.4, -3), 6); });
         at(t0 + 200, () -> AutoTestPilot.route(6, new Vec3(40.5, -59.3, -25), new Vec3(24.5, -59.3, -25))); // in, round the bend
         at(t0 + 370, () -> { log("deep in the tunnel, no relay (link should be lost)"); shot("drones_06b_tunnel_no_signal"); });
-        at(t0 + 372, () -> cmd("setblock 41 -60 -26 modernarmory:drone_relay[facing=west]"));
+        at(t0 + 372, () -> cmd("setblock 41 -60 -26 turtsarmory:drone_relay[facing=west]"));
         at(t0 + 392, () -> { log("relay antenna at the bend (link through it)"); shot("drones_07_tunnel_relay"); });
         at(t0 + 410, () -> {
             cmd("fill 20 -60 -32 50 -41 -6 minecraft:air");
             cmd("tp @s 0.5 -60 0.5 180 0");
-            cmd("tp @e[type=modernarmory:drone] 0.5 -55 -3");
+            cmd("tp @e[type=turtsarmory:drone] 0.5 -55 -3");
             AutoTestPilot.flyTo(null, 6);
         });
         // exit to the body, look at the hovering drone, then back in with the controller
@@ -107,10 +107,10 @@ final class AutoTestDrones {
             ModernArmory.LOGGER.info("[autotest] drones after exit key: piloting {}, camera is player {}, mode {}", DronePilot.active(),
                     mc.getCameraEntity() == mc.player, mc.options.getCameraType());
             mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
-            cmd("tp @e[type=modernarmory:drone] 0.5 -58.5 -3");
+            cmd("tp @e[type=turtsarmory:drone] 0.5 -58.5 -3");
             cmd("tp @s 2.5 -60 1.5");
         });
-        at(t0 + 444, () -> cmd("setblock 1 -60 -2 modernarmory:drone_relay[facing=south]")); // a relay antenna in view
+        at(t0 + 444, () -> cmd("setblock 1 -60 -2 turtsarmory:drone_relay[facing=south]")); // a relay antenna in view
         at(t0 + 446, () -> lookAtDrone());
         at(t0 + 452, () -> { log("hovering, nobody flying"); shot("drones_08_scout_hovering"); });
         at(t0 + 454, () -> { mc.player.getInventory().selected = 0; look(180, 15); });
@@ -185,7 +185,7 @@ final class AutoTestDrones {
         at(t0 + 888, () -> { log("after air detonation"); ModernArmory.LOGGER.info("[autotest] drones air burst strike cam: on {}", DronePilot.strikeCam()); shot("drones_17_fpv_air_detonation"); });
         at(t0 + 944, () -> ModernArmory.LOGGER.info("[autotest] drones end: piloting {}, camera is player {}", DronePilot.active(),
                 mc.getCameraEntity() == mc.player));
-        at(t0 + LENGTH - 4, () -> { DronePilot.testPilot = null; DronePilot.testInput = null; cmd("kill @e[type=modernarmory:drone]"); cmd("kill @e[type=minecraft:husk]"); cmd("difficulty peaceful");
+        at(t0 + LENGTH - 4, () -> { DronePilot.testPilot = null; DronePilot.testInput = null; cmd("kill @e[type=turtsarmory:drone]"); cmd("kill @e[type=minecraft:husk]"); cmd("difficulty peaceful");
             // fill the craters back in (superflat: dirt under grass), so the sections after this one find flat ground
             cmd("fill -14 -60 -19 14 -45 -2 minecraft:air"); cmd("fill -14 -63 -19 14 -62 -2 minecraft:dirt");
             cmd("fill -14 -61 -19 14 -61 -2 minecraft:grass_block"); cmd("kill @e[type=minecraft:item]"); });

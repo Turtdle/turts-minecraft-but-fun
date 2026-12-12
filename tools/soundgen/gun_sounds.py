@@ -10,6 +10,8 @@ Naming (must match the Java side, gun.Report and gun.SoundSets.forGun):
   <gun>_reload                      timed to the gun's "reload" animation (tube-fed: ONE shell)
   <gun>_reload_empty                timed to "reload_empty"
   <gun>_cycle                       manual actions: the bolt / pump / straight pull, timed to "fire"
+  <gun>_draw                        cocking the gun as it is pulled out, timed to its "draw" animation from the
+                                    key times tools/modelgen/build.py writes to tools/modelgen/draws.json
 
 Every mechanical sound is authored on the SAME base timeline as the animation template that
 animates it (tools/modelgen/templates.py: reload_mag 2.2 / 2.6 / 3.0 s, reload_belt 4.2 / 5.0 s,
@@ -31,7 +33,8 @@ import shot_styles  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 MODELS = ROOT / "docs/firearms/models.json"
-SOUNDS_JSON = ROOT / "src/main/resources/assets/modernarmory/sounds.json"
+DRAWS = ROOT / "tools/modelgen/draws.json"
+SOUNDS_JSON = ROOT / "src/main/resources/assets/turtsarmory/sounds.json"
 
 
 # =====================================================================================
@@ -339,6 +342,42 @@ class StraightPullCycle:
         return charging_handle(seed, 0.18, 0.68, 1.0, 1.2) + [(0.56, hull_drop(seed + 9))]
 
 
+def draw_events(seed, motion, marks, p=1.0, w=1.0):
+    """Cocking the gun as it is pulled out (tools/modelgen/templates.draw), on the animation's key times in
+    seconds: grab (hand on the action), back (at the rear), home (closed: a round chambered); slide / rear also
+    release (let go), pump / turn_bolt fwd, turn_bolt unlock."""
+    g, b, h = marks["grab"], marks["back"], marks["home"]
+    if motion in ("slide", "rear"):          # pulled back and let go: it flies home on its spring
+        r = marks["release"]
+        return [(g - 0.01, metal_click(seed, pitch=1.3 * p, weight=0.4 * w)),
+                (g, slide(seed + 1, b - g, 2400 * p, 0.3)),
+                (b - 0.01, latch(seed + 2, pitch=1.0 * p, weight=1.0 * w, gap=0.008)),
+                (r, slide(seed + 3, h - r + 0.02, 2700 * p, 0.25)),
+                (h - 0.01, latch(seed + 4, pitch=0.75 * p, weight=2.0 * w, gap=0.007) * 1.2),
+                (h, thud(seed + 5, 0.4))]
+    if motion == "pump":
+        f = marks["fwd"]
+        return [(g, slide(seed + 1, b - g, 2200 * p, 0.35)),
+                (b - 0.01, latch(seed + 2, pitch=0.9 * p, weight=1.3 * w, gap=0.008)),
+                (f, slide(seed + 3, h - f, 2200 * p, 0.35)),
+                (h - 0.01, latch(seed + 4, pitch=0.75 * p, weight=2.0 * w, gap=0.007) * 1.2)]
+    if motion == "turn_bolt":
+        u, f = marks["unlock"], marks["fwd"]
+        return [(g, metal_click(seed, pitch=0.95 * p, weight=1.0 * w)),
+                (u, slide(seed + 1, b - u, 3000 * p, 0.25)),
+                (b, latch(seed + 2, pitch=1.1 * p, weight=1.1 * w, gap=0.008)),
+                (b + 0.04, slide(seed + 3, f - b - 0.04, 2600 * p, 0.25)),
+                (f, metal_click(seed + 4, pitch=0.85 * p, weight=1.3 * w)),
+                (h - 0.01, latch(seed + 5, pitch=0.8 * p, weight=1.5 * w, gap=0.009))]
+    # straight_pull: a side charging handle pulled back and ridden home
+    return [(g - 0.01, metal_click(seed, pitch=1.2 * p, weight=0.5 * w)),
+            (g + 0.01, slide(seed + 1, b - g, 2400 * p, 0.3)),
+            (b, latch(seed + 2, pitch=0.95 * p, weight=1.2 * w, gap=0.008)),
+            (b + 0.1, slide(seed + 3, h - b - 0.1, 2600 * p, 0.25)),
+            (h - 0.01, latch(seed + 4, pitch=0.75 * p, weight=2.0 * w, gap=0.007) * 1.2),
+            (h, thud(seed + 5, 0.4))]
+
+
 @dataclass(frozen=True)
 class GunSounds:
     """One gun's mechanical sounds: its reload kit and, for manual actions, its action cycle."""
@@ -440,6 +479,8 @@ GUNS = {
     "saiga12": GunSounds(MagKit(pitch=0.95, weight=1.1, empty="charge")),
     "vector": GunSounds(SMG), "usp": GunSounds(PISTOL), "m9": GunSounds(PISTOL),
 }
+# voices of the draw sound for guns with recorded sets (not in GUNS)
+DRAW_VOICE = {"m4": RIFLE, "m2010": MagKit(pitch=0.9, weight=1.3)}
 
 
 def animation_lengths():
@@ -465,6 +506,12 @@ def builders():
             out[f"{gid}_cycle"] = (lambda c=cyc, s=seed + 90, L=a["fire"]:
                                    timeline(L + 0.15, [(at * L / c.BASE, snd) for at, snd in c.events(s)]),
                                    f"{gid}_cycle", None)
+    draws = json.load(open(DRAWS, encoding="utf-8")) if DRAWS.exists() else {}
+    for k, (gid, d) in enumerate(sorted(draws.items())):
+        voice = GUNS[gid].kit if gid in GUNS else DRAW_VOICE.get(gid, RIFLE)
+        out[f"{gid}_draw"] = (lambda d=d, s=9000 + 50 * k, p=voice.pitch, w=voice.weight:
+                              timeline(d["length"] + 0.15, draw_events(s, d["motion"], d["marks"], p, w)),
+                              f"{gid}_draw", None)
     return out
 
 
@@ -477,12 +524,14 @@ def update_sounds_json(names):
         events.setdefault(event, []).append((name, vol))
     for event, files in events.items():
         if event.startswith("fire_"):
-            subtitle = "subtitles.modernarmory." + ("m2010_fire" if event.endswith("_suppressed") else "m4_fire")
+            subtitle = "subtitles.turtsarmory." + ("m2010_fire" if event.endswith("_suppressed") else "m4_fire")
         elif event.endswith("_cycle"):
-            subtitle = "subtitles.modernarmory.cycle"
+            subtitle = "subtitles.turtsarmory.cycle"
+        elif event.endswith("_draw"):
+            subtitle = "subtitles.turtsarmory.draw"
         else:
-            subtitle = "subtitles.modernarmory.reload"
-        sounds = [{"name": "modernarmory:" + n, "volume": v} if v is not None else "modernarmory:" + n
+            subtitle = "subtitles.turtsarmory.reload"
+        sounds = [{"name": "turtsarmory:" + n, "volume": v} if v is not None else "turtsarmory:" + n
                   for n, v in sorted(files)]
         if event in data and event.startswith("fire_"):   # keep variants not regenerated in this run
             have = {s["name"] if isinstance(s, dict) else s for s in sounds}

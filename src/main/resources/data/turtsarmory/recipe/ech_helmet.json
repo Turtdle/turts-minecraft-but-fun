@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "FRF",
+    "F F"
+  ],
+  "key": {
+    "F": {
+      "item": "turtsarmory:aramid_fabric"
+    },
+    "R": {
+      "item": "turtsarmory:rifle_plate"
+    }
+  },
+  "result": {
+    "id": "turtsarmory:ech_helmet",
+    "count": 1
+  }
+}

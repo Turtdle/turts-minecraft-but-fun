@@ -21,7 +21,7 @@ import net.minecraft.world.item.equipment.EquipmentAssets;
 /**
  * One armour material per kevlar tier (26.x: plain records, no registry), built from the {@link Kevlar} catalog:
  * the vanilla armour points of each slot from that tier's pieces, the toughest piece's toughness, repaired with
- * anything tagged modernarmory:repairs_kevlar (aramid fabric). The looks come from the tier's GeckoLib model.
+ * anything tagged turtsarmory:repairs_kevlar (aramid fabric). The looks come from the tier's GeckoLib model.
  */
 public final class KevlarMaterials {
     /** Items that repair kevlar in an anvil. */

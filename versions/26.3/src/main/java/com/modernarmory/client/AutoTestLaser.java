@@ -34,10 +34,10 @@ final class AutoTestLaser {
 
     static void script(int t0) {
         at(t0, () -> {
-            cmd("kill @e[type=modernarmory:drone]"); cmd("kill @e[type=modernarmory:turret_seat]");
+            cmd("kill @e[type=turtsarmory:drone]"); cmd("kill @e[type=turtsarmory:turret_seat]");
             cmd("fill -16 -60 -48 16 -40 6 minecraft:air"); cmd("fill -16 -61 -48 16 -61 6 minecraft:grass_block");
             cmd("gamemode creative"); cmd("time set noon"); cmd("weather clear"); cmd("difficulty peaceful");
-            cmd("clear @s"); cmd("give @s modernarmory:laser_turret"); cmd("tp @s 0.5 -60 0.5 180 0");
+            cmd("clear @s"); cmd("give @s turtsarmory:laser_turret"); cmd("tp @s 0.5 -60 0.5 180 0");
             cmd("setblock 0 -60 -4 minecraft:stone"); // in the way
         });
         at(t0 + 4, () -> { mc().player.getInventory().setSelectedSlot(0); look(180, 45); });
@@ -57,8 +57,8 @@ final class AutoTestLaser {
         // ---- targets: a hovering scout ahead, an armed FPV off to the right
         at(t0 + 48, () -> {
             cmd("tp @s 0.5 -60 0.5 180 0");
-            cmd(String.format(java.util.Locale.ROOT, "summon modernarmory:drone %.1f %.1f %.1f {drone:\"drone_scout\",battery:1.0f,throttle:0.55f}", SCOUT.x, SCOUT.y, SCOUT.z));
-            cmd(String.format(java.util.Locale.ROOT, "summon modernarmory:drone %.1f %.1f %.1f {drone:\"drone_fpv\",battery:1.0f,throttle:0.55f,arm:0}", FPV.x, FPV.y, FPV.z));
+            cmd(String.format(java.util.Locale.ROOT, "summon turtsarmory:drone %.1f %.1f %.1f {drone:\"drone_scout\",battery:1.0f,throttle:0.55f}", SCOUT.x, SCOUT.y, SCOUT.z));
+            cmd(String.format(java.util.Locale.ROOT, "summon turtsarmory:drone %.1f %.1f %.1f {drone:\"drone_fpv\",battery:1.0f,throttle:0.55f,arm:0}", FPV.x, FPV.y, FPV.z));
         });
         at(t0 + 50, () -> { mc().player.getInventory().setSelectedSlot(1); look(180, 10); });
         at(t0 + 54, () -> mc().options.keyUse.setDown(true)); // right-click the turret: take the seat
@@ -118,7 +118,7 @@ final class AutoTestLaser {
         at(t0 + 270, () -> cmd("setblock 1 -59 -3 minecraft:air")); // one cell of the turret gone
         at(t0 + 276, () -> logCells("after a cell was removed"));
         at(t0 + LENGTH - 4, () -> {
-            cmd("kill @e[type=modernarmory:drone]"); cmd("kill @e[type=modernarmory:turret_seat]"); cmd("kill @e[type=minecraft:item]");
+            cmd("kill @e[type=turtsarmory:drone]"); cmd("kill @e[type=turtsarmory:turret_seat]"); cmd("kill @e[type=minecraft:item]");
             cmd("fill -16 -60 -48 16 -40 6 minecraft:air"); cmd("fill -16 -61 -48 16 -61 6 minecraft:grass_block"); cmd("clear @s");
         });
     }

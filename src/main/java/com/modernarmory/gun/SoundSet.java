@@ -17,10 +17,11 @@ import net.minecraft.sounds.SoundEvent;
  * @param cycle          working the action after a shot (pump / bolt), or null when the fire sound
  *                       already contains it (e.g. the M2010's recordings)
  * @param cycleDelay     seconds after the shot at which {@code cycle} plays
+ * @param draw           cocking the gun as it is pulled out (the "draw" animation), or null when it isn't
  */
 public record SoundSet(Supplier<SoundEvent> fire, Supplier<SoundEvent> fireSuppressed, Supplier<SoundEvent> reload,
                        Supplier<SoundEvent> reloadEmpty, Supplier<SoundEvent> shellInsert, Supplier<SoundEvent> cycle,
-                       float cycleDelay) {
+                       float cycleDelay, Supplier<SoundEvent> draw) {
 
     public static Builder builder() {
         return new Builder();
@@ -36,6 +37,7 @@ public record SoundSet(Supplier<SoundEvent> fire, Supplier<SoundEvent> fireSuppr
         b.shellInsert = shellInsert;
         b.cycle = cycle;
         b.cycleDelay = cycleDelay;
+        b.draw = draw;
         return b;
     }
 
@@ -44,7 +46,7 @@ public record SoundSet(Supplier<SoundEvent> fire, Supplier<SoundEvent> fireSuppr
      * fire and reload are required.
      */
     public static final class Builder {
-        private Supplier<SoundEvent> fire, fireSuppressed, reload, reloadEmpty, shellInsert, cycle;
+        private Supplier<SoundEvent> fire, fireSuppressed, reload, reloadEmpty, shellInsert, cycle, draw;
         private float cycleDelay = 0.3f;
 
         private Builder() {}
@@ -55,12 +57,13 @@ public record SoundSet(Supplier<SoundEvent> fire, Supplier<SoundEvent> fireSuppr
         public Builder reloadEmpty(Supplier<SoundEvent> s) { this.reloadEmpty = s; return this; }
         public Builder shellInsert(Supplier<SoundEvent> s) { this.shellInsert = s; return this; }
         public Builder cycle(Supplier<SoundEvent> s, float delaySeconds) { this.cycle = s; this.cycleDelay = delaySeconds; return this; }
+        public Builder draw(Supplier<SoundEvent> s) { this.draw = s; return this; }
 
         public SoundSet build() {
             Objects.requireNonNull(fire, "sound set: fire missing");
             Objects.requireNonNull(reload, "sound set: reload missing");
             return new SoundSet(fire, fireSuppressed != null ? fireSuppressed : fire, reload,
-                    reloadEmpty != null ? reloadEmpty : reload, shellInsert != null ? shellInsert : reload, cycle, cycleDelay);
+                    reloadEmpty != null ? reloadEmpty : reload, shellInsert != null ? shellInsert : reload, cycle, cycleDelay, draw);
         }
     }
 }

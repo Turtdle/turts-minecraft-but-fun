@@ -272,8 +272,8 @@ public final class AutoTest {
         // 26.x block-attached entities read their wall position from block_pos, checked against Pos while the
         // NBT is loaded (before /summon moves the entity), else an error is logged
         cmd("summon minecraft:item_frame 4 -59 3 {Pos:[4.5d,-58.5d,3.5d],block_pos:[I;4,-59,3],Facing:2b,"
-                + "Item:{id:\"modernarmory:m4\",count:1}}");
-        cmd("summon minecraft:item 5.5 -60 2.5 {Item:{id:\"modernarmory:m4\",count:1},PickupDelay:32767,Age:-32768}");
+                + "Item:{id:\"turtsarmory:m4\",count:1}}");
+        cmd("summon minecraft:item 5.5 -60 2.5 {Item:{id:\"turtsarmory:m4\",count:1},PickupDelay:32767,Age:-32768}");
         cmd("summon minecraft:armor_stand 4.5 -60 0.2 {Rotation:[90f,0f],Invisible:1b,NoGravity:1b,Marker:0b}");
         cmd("summon minecraft:armor_stand 0.5 -55 -0.3 {Rotation:[180f,90f],Invisible:1b,NoGravity:1b}");
     }
@@ -310,7 +310,7 @@ public final class AutoTest {
             }
             // every sound of its set must exist in sounds.json (tools/soundgen/gun_sounds.py)
             var ss = def.spec().sounds();
-            for (var sup : java.util.Arrays.asList(ss.fire(), ss.fireSuppressed(), ss.reload(), ss.reloadEmpty(), ss.shellInsert(), ss.cycle())) {
+            for (var sup : java.util.Arrays.asList(ss.fire(), ss.fireSuppressed(), ss.reload(), ss.reloadEmpty(), ss.shellInsert(), ss.cycle(), ss.draw())) {
                 if (sup == null) continue;
                 var loc = sup.get().location();
                 if (mc.getSoundManager().getSoundEvent(loc) == null) {
@@ -332,7 +332,7 @@ public final class AutoTest {
     }
 
     /**
-     * The merged "display" block of models/&lt;path&gt;.json, following modernarmory parents (e.g. m4a1 -> m4), or
+     * The merged "display" block of models/&lt;path&gt;.json, following turtsarmory parents (e.g. m4a1 -> m4), or
      * null if the model can't be read. 26.x: the item model system doesn't expose baked display transforms
      * (1.21.1 used ItemRenderer#getModel(...).getTransforms()), so the check reads what is shipped.
      */

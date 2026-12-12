@@ -6,6 +6,7 @@ Everything is whole-unit boxes; the only half units are the X/Y centring of
 1-wide parts on a 2-wide gun, the iron sights and a few 0.25 inflates.
 """
 import attachments as att
+import templates as T
 from armorygen import Model
 
 # ======================================================================================
@@ -187,6 +188,7 @@ def model() -> Model:
     m.locator("shell_eject", (1.1, BORE_Y, -1))
     m.locator("sight_line", (0, SIGHT_Y, REAR_SIGHT_Z))
     _animations(m)
+    m.rack = T.Rack("rear", "charging_handle", ("bolt",), BOLT_TRAVEL)   # "draw": the T handle pulled
     return m
 
 

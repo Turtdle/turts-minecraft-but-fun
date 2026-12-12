@@ -71,6 +71,7 @@ public final class GunFamilies {
                 .category(GunCategory.SNIPER)
                 .fireModes(BOLT)
                 .feed(Feed.MAGAZINE)
+                .drawSeconds(1.3)
                 .accuracyMoa(1.0)
                 .spread(5.0, 0.02)
                 .sounds(SoundSets.M2010)
@@ -105,6 +106,7 @@ public final class GunFamilies {
                 .accuracyMoa(3.5)
                 .spread(2.0, 0.25)
                 .adsSeconds(0.15)
+                .drawSeconds(0.9)
                 .report(Report.PISTOL_9MM)
                 .slots(OPTIC, MUZZLE, SIDE);
     }
@@ -132,25 +134,26 @@ public final class GunFamilies {
                 .cartridge(Cartridges.BUCK_00)
                 .fireModes(PUMP)
                 .feed(Feed.TUBE)
+                .drawSeconds(0.9)
                 .accuracyMoa(6.0)
                 .spread(2.0, 0.15)
                 .report(Report.GAUGE_12)
                 .slots(OPTIC, SIDE);
     }
 
-    /** Semi-automatic (inertia / gas) shotguns with a tube magazine. */
+    /** Semi-automatic (inertia / gas) shotguns with a tube magazine; cocked by the bolt handle, not a pump. */
     public static GunSpec.Builder tubeSemiShotgun() {
-        return pumpShotgun().fireModes(SEMI);
+        return pumpShotgun().fireModes(SEMI).drawSeconds(1.0);
     }
 
     /** Self-loading shotguns fed from a detachable box or drum magazine (Saiga-12, AA-12). */
     public static GunSpec.Builder magShotgun() {
-        return pumpShotgun().fireModes(SEMI).feed(Feed.MAGAZINE);
+        return pumpShotgun().fireModes(SEMI).feed(Feed.MAGAZINE).drawSeconds(1.0);
     }
 
     /** Straight-pull shotguns with a detachable box magazine (M26 MASS). */
     public static GunSpec.Builder straightPullShotgun() {
-        return pumpShotgun().fireModes(STRAIGHT_PULL).feed(Feed.MAGAZINE);
+        return pumpShotgun().fireModes(STRAIGHT_PULL).feed(Feed.MAGAZINE).drawSeconds(1.0);
     }
 
     /**

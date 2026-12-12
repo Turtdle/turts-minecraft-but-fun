@@ -37,7 +37,7 @@ final class AutoTestJumpSpread {
     private static void group(int t0, boolean jump) {
         Minecraft mc = Minecraft.getInstance();
         at(t0, () -> {
-            cmd("clear @s"); cmd("gamemode creative"); cmd("give @s modernarmory:m4"); cmd("gunmastery set @s m4 0");
+            cmd("clear @s"); cmd("gamemode creative"); cmd("give @s turtsarmory:m4"); cmd("gunmastery set @s m4 0");
             cmd("fill -6 -61 -12 6 -50 3 minecraft:air");
             cmd("fill -6 -61 -" + (RANGE + 1) + " 6 -50 -" + (RANGE + 1) + " minecraft:stone");
             cmd("tp @s 0.5 -60 0.5 180 0");

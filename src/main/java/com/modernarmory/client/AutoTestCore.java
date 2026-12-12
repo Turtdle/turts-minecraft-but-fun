@@ -28,8 +28,8 @@ final class AutoTestCore {
         at(20, () -> {
             buildRange();
             cmd("clear @s");
-            cmd("give @s modernarmory:m4");
-            cmd("give @s modernarmory:ammo_556 64");
+            cmd("give @s turtsarmory:m4");
+            cmd("give @s turtsarmory:ammo_556 64");
             cmd("forceload add 0 140"); // mil-scaling target, placed once the chunk has loaded
         });
         at(30, () -> mc.player.getInventory().selected = 0);
@@ -82,47 +82,47 @@ final class AutoTestCore {
         at(356, () -> shot("15_third_person_top"));
         at(358, () -> { mc.setCameraEntity(mc.player); mc.options.fov().set(70); mc.options.hideGui = false; });
         // M4A1 full auto: survival so ammo counts down, hold the trigger 0.5 s (~6-7 rounds at 800 rpm)
-        at(360, () -> { cmd("give @s modernarmory:m4a1"); cmd("gamemode survival"); cmd("tp @s 0.5 -60 0.5 180 0"); });
-        at(366, () -> { mc.player.getInventory().selected = 2; });
+        at(360, () -> { cmd("give @s turtsarmory:m4a1"); cmd("gamemode survival"); cmd("tp @s 0.5 -60 0.5 180 0"); });
+        at(361, () -> { mc.player.getInventory().selected = 2; });
         at(372, () -> selectMode(com.modernarmory.gun.FireMode.AUTO));
-        at(380, () -> mc.options.keyAttack.setDown(true));
-        at(390, () -> mc.options.keyAttack.setDown(false));
+        at(384, () -> mc.options.keyAttack.setDown(true));
+        at(394, () -> mc.options.keyAttack.setDown(false));
         at(398, () -> { shot("16_m4a1_after_auto"); cmd("gamemode creative"); });
         // M2010: hip, scoped, shot through the scope, bolt cycle, third person (survival: 5-round mag)
-        at(405, () -> { cmd("give @s modernarmory:m2010"); cmd("give @s modernarmory:ammo_300wm 20"); cmd("gamemode survival"); cmd("tp @s 0.5 -60 0.5 180 0"); });
-        at(412, () -> { mc.player.getInventory().selected = 3; look(180, 1); });
-        at(420, () -> shot("17_m2010_hip"));
-        at(422, () -> mc.options.keyUse.setDown(true));
+        at(405, () -> { cmd("give @s turtsarmory:m2010"); cmd("give @s turtsarmory:ammo_300wm 20"); cmd("gamemode survival"); cmd("tp @s 0.5 -60 0.5 180 0"); });
+        at(406, () -> { mc.player.getInventory().selected = 3; look(180, 1); });
+        at(434, () -> shot("17_m2010_hip"));
+        at(436, () -> mc.options.keyUse.setDown(true));
         // the scope (x0.75) and suppressor (x0.95) slow the 0.2 s raise to 0.28 s: behind the glass
         // one tick later than a bare gun, so the blend frames are taken one tick later too
-        at(429, () -> shot("18a_m2010_scope_in_blend_1"));
-        at(430, () -> shot("18b_m2010_scope_in_blend_2"));
-        at(434, () -> shot("18_m2010_scoped"));
-        at(436, () -> mc.options.keyAttack.setDown(true));
-        at(437, () -> mc.options.keyAttack.setDown(false));
-        at(440, () -> shot("19_m2010_after_shot"));
-        at(441, () -> mc.options.keyUse.setDown(false));
-        at(450, () -> shot("20_m2010_bolt_cycle"));
-        at(470, () -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
-        at(478, () -> shot("21_m2010_third_person"));
-        at(480, () -> { mc.options.setCameraType(CameraType.FIRST_PERSON); cmd("gamemode creative"); });
+        at(443, () -> shot("18a_m2010_scope_in_blend_1"));
+        at(444, () -> shot("18b_m2010_scope_in_blend_2"));
+        at(448, () -> shot("18_m2010_scoped"));
+        at(450, () -> mc.options.keyAttack.setDown(true));
+        at(451, () -> mc.options.keyAttack.setDown(false));
+        at(454, () -> shot("19_m2010_after_shot"));
+        at(455, () -> mc.options.keyUse.setDown(false));
+        at(464, () -> shot("20_m2010_bolt_cycle"));
+        at(484, () -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+        at(492, () -> shot("21_m2010_third_person"));
+        at(494, () -> { mc.options.setCameraType(CameraType.FIRST_PERSON); cmd("gamemode creative"); });
         // Mil scaling: a 2-block red pillar whose front face is exactly 100 m from the eye, aimed
         // at its foot, must reach 20 mils up the reticle at any power (6.5x and 20x).
-        at(482, () -> {
+        at(496, () -> {
             cmd("fill 0 -60 140 0 -59 140 minecraft:red_concrete");
             cmd("tp @s 0.5 -60 40.0 0 0");
         });
-        at(486, () -> { look(0, (float) Math.toDegrees(Math.atan2(1.62, 100))); mc.options.keyUse.setDown(true); });
-        at(490, () -> ClientState.setScopeZoom(6.5f));
-        at(500, () -> { logScope(); shot("22_m2010_6.5x_pillar_100m"); });
-        at(502, () -> ClientState.setScopeZoom(20f));
-        at(514, () -> { logScope(); shot("23_m2010_20x_pillar_100m"); });
+        at(500, () -> { look(0, (float) Math.toDegrees(Math.atan2(1.62, 100))); mc.options.keyUse.setDown(true); });
+        at(504, () -> ClientState.setScopeZoom(6.5f));
+        at(514, () -> { logScope(); shot("22_m2010_6.5x_pillar_100m"); });
+        at(516, () -> ClientState.setScopeZoom(20f));
+        at(528, () -> { logScope(); shot("23_m2010_20x_pillar_100m"); });
         // eye box: the kick of a .300 Win Mag at 20x throws the eye out of the 2.5 mm exit pupil
-        at(516, () -> mc.options.keyAttack.setDown(true));
-        at(517, () -> mc.options.keyAttack.setDown(false));
-        at(519, () -> shot("24a_m2010_20x_shot_+0.1s"));
-        at(523, () -> shot("24b_m2010_20x_shot_+0.3s"));
-        at(532, () -> shot("24c_m2010_20x_shot_+0.75s"));
+        at(530, () -> mc.options.keyAttack.setDown(true));
+        at(531, () -> mc.options.keyAttack.setDown(false));
+        at(533, () -> shot("24a_m2010_20x_shot_+0.1s"));
+        at(537, () -> shot("24b_m2010_20x_shot_+0.3s"));
+        at(546, () -> shot("24c_m2010_20x_shot_+0.75s"));
         // a fast swing at 20x (~50 deg/s): the head lags the rifle, a crescent creeps in
         for (int i = 0; i < 8; i++) {
             final int k = i;
@@ -154,7 +154,7 @@ final class AutoTestCore {
         at(702, () -> mc.player.getInventory().selected = 2);
         at(712, () -> shot("31_m2010_bare_hip"));
         // Gunsmith Table
-        at(716, () -> { cmd("setblock 0 -60 -1 modernarmory:gunsmith_table"); mc.player.getInventory().selected = 0; look(180, 60); });
+        at(716, () -> { cmd("setblock 0 -60 -1 turtsarmory:gunsmith_table"); mc.player.getInventory().selected = 0; look(180, 60); });
         at(724, () -> mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND,
                 new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(0.5, -59.0, -0.5),
                         net.minecraft.core.Direction.UP, new net.minecraft.core.BlockPos(0, -60, -1), false)));
@@ -164,7 +164,7 @@ final class AutoTestCore {
         at(742, () -> gunsmithClick(com.modernarmory.menu.GunsmithMenu.RESULT_SLOT));   // take the (unchanged) result
         at(743, () -> ModernArmory.LOGGER.info("[autotest] gunsmith m4 after taking result: {} / {}",
                 mc.player.getInventory().getItem(0).getItem(), attsOf(mc.player.getInventory().getItem(0))));
-        at(744, () -> cmd("give @s modernarmory:m2010"));                                // factory M2010 (scope + can) -> hotbar 4
+        at(744, () -> cmd("give @s turtsarmory:m2010"));                                // factory M2010 (scope + can) -> hotbar 4
         at(748, () -> gunsmithClick(com.modernarmory.menu.GunsmithMenu.INV_START + 31)); // M2010 onto the bench
         at(754, () -> shot("33_gunsmith_m2010_loaded"));
         at(755, () -> gunsmithClick(com.modernarmory.menu.GunsmithMenu.ATT_START));     // optic off
@@ -175,22 +175,23 @@ final class AutoTestCore {
                 mc.player.getInventory().countItem(com.modernarmory.registry.ModItems.ATTACHMENTS.get("sniper_scope").get())));
         // ---- gun mastery: XP from shots + a hostile kill, then a level-up to V
         at(770, () -> {
-            cmd("clear @s"); cmd("give @s modernarmory:m4"); cmd("difficulty easy"); cmd("tp @s 0.5 -60 0.5 180 0"); cmd("gunmastery set @s m4 0");
+            cmd("clear @s"); cmd("give @s turtsarmory:m4"); cmd("difficulty easy"); cmd("tp @s 0.5 -60 0.5 180 0"); cmd("gunmastery set @s m4 0");
             cmd("summon minecraft:zombie 0.5 -60 -9 {NoAI:1b,PersistenceRequired:1b,Rotation:[0f,0f]}");
             mc.player.getInventory().selected = 0; look(180, 0);
         });
         for (int k = 0; k < 4; k++) {
-            int t0 = 784 + k * 4;
+            int t0 = 793 + k * 3; // the M4 is cocked by ~792
             at(t0, () -> mc.options.keyAttack.setDown(true));
             at(t0 + 1, () -> mc.options.keyAttack.setDown(false));
         }
-        at(806, () -> ModernArmory.LOGGER.info("[autotest] mastery m4 after zombie: {} xp, level {}",
+        // XP reaches the client at most once a second (MasteryHandler.SYNC_EVERY): 20 ticks after the first shot
+        at(815, () -> ModernArmory.LOGGER.info("[autotest] mastery m4 after zombie: {} xp, level {}",
                 ClientMastery.data().xp("m4"), ClientMastery.data().level("m4")));
-        at(808, () -> shot("34_mastery_after_kill"));
-        at(810, () -> cmd("gunmastery set @s m4 3999"));
-        at(816, () -> mc.options.keyAttack.setDown(true));
-        at(817, () -> mc.options.keyAttack.setDown(false));
-        at(820, () -> { ModernArmory.LOGGER.info("[autotest] mastery m4 after level-up shot: {} xp, level {}",
+        at(816, () -> shot("34_mastery_after_kill"));
+        at(817, () -> cmd("gunmastery set @s m4 3999"));
+        at(819, () -> mc.options.keyAttack.setDown(true));
+        at(820, () -> mc.options.keyAttack.setDown(false));
+        at(823, () -> { ModernArmory.LOGGER.info("[autotest] mastery m4 after level-up shot: {} xp, level {}",
                 ClientMastery.data().xp("m4"), ClientMastery.data().level("m4")); shot("35_mastery_level_up"); });
         // endermen: the first bullet makes them teleport (no damage), the next one within the cooldown hits
         at(824, () -> { cmd("kill @e[type=zombie]");
@@ -208,7 +209,7 @@ final class AutoTestCore {
         // mastery tab on the survival inventory, then the mastery screen (the M4 is at mastery V by now)
         at(860 + 1, () -> cmd("gamemode survival")); // the creative inventory has its own tabs; the mastery tab is on the survival one
         at(862, () -> { for (String i : new String[] {"m4", "deagle", "m2010", "m249", "m590", "scorpion_evo3", "anaconda",
-                "grenade_m67", "grenade_m84", "grenade_m18", "grenade_m7a3", "grenade_anm14"}) cmd("give @s modernarmory:" + i); }); // 2D inventory sprites
+                "grenade_m67", "grenade_m84", "grenade_m18", "grenade_m7a3", "grenade_anm14"}) cmd("give @s turtsarmory:" + i); }); // 2D inventory sprites
         at(864, () -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));
         at(866, () -> mc.getToasts().clear()); // advancement pop-ups would cover the tab
         at(868, () -> shot("36_inventory_mastery_tab"));
@@ -216,14 +217,14 @@ final class AutoTestCore {
         at(876, () -> shot("37_mastery_screen"));
         at(878, () -> { mc.setScreen(null); cmd("gamemode creative"); });
         // aiming a scoped rifle in third person: the character aims, but no scope picture or zoom
-        at(880, () -> { cmd("clear @s"); cmd("give @s modernarmory:m2010"); cmd("tp @s 0.5 -60 0.5 180 0"); });
+        at(880, () -> { cmd("clear @s"); cmd("give @s turtsarmory:m2010"); cmd("tp @s 0.5 -60 0.5 180 0"); });
         at(884, () -> { mc.player.getInventory().selected = 0; mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); });
         at(888, () -> mc.options.keyUse.setDown(true));
         at(904, () -> { ModernArmory.LOGGER.info("[autotest] third person aim: scopedIn={}", ClientState.scopedIn()); shot("38_m2010_aim_third_person"); });
         at(906, () -> { mc.options.keyUse.setDown(false); mc.options.setCameraType(CameraType.FIRST_PERSON); });
         // tracer rounds at night: an M4A1 on full auto loaded from tracer ammo (first in the hotbar), so
         // a stream of tracers is in the air for the screenshots. (Creative: ammo is not used up.)
-        at(912, () -> { cmd("clear @s"); cmd("give @s modernarmory:m4a1"); cmd("give @s modernarmory:ammo_556_tracer 64");
+        at(912, () -> { cmd("clear @s"); cmd("give @s turtsarmory:m4a1"); cmd("give @s turtsarmory:ammo_556_tracer 64");
             cmd("time set midnight"); cmd("tp @s 0.5 -60 0.5 0 0"); });
         at(916, () -> { mc.player.getInventory().selected = 0; look(0, -2); }); // facing away from the range: open field, nothing to stop the tracers
         at(918, () -> selectMode(com.modernarmory.gun.FireMode.AUTO));
@@ -241,7 +242,7 @@ final class AutoTestCore {
         at(992, () -> mc.options.keyAttack.setDown(false));
         at(994, () -> { mc.options.setCameraType(CameraType.FIRST_PERSON); cmd("time set noon"); });
         // crosshair editor: settings hub, editor, a custom style on the HUD, then back to defaults
-        at(998, () -> { cmd("clear @s"); cmd("give @s modernarmory:m4"); cmd("time set noon"); cmd("tp @s 0.5 -60 0.5 180 0");
+        at(998, () -> { cmd("clear @s"); cmd("give @s turtsarmory:m4"); cmd("time set noon"); cmd("tp @s 0.5 -60 0.5 180 0");
             mc.player.getInventory().selected = 0; look(180, 0); });
         at(1002, () -> mc.setScreen(new SettingsScreen(net.neoforged.fml.ModList.get().getModContainerById(ModernArmory.MODID).orElseThrow(), null)));
         at(1006, () -> shot("41_settings"));
@@ -255,7 +256,7 @@ final class AutoTestCore {
         // hand grenades, CS-style controls: hold a button (pin out), let go to throw; left = overhand,
         // right = underhand, both = medium. Then each effect
         at(1030, () -> { cmd("clear @s"); cmd("gamemode creative"); cmd("difficulty easy"); cmd("tp @s 0.5 -60 0.5 180 0");
-            for (String g : new String[] {"grenade_m67", "grenade_m84", "grenade_m18", "grenade_anm14"}) cmd("give @s modernarmory:" + g + " 4");
+            for (String g : new String[] {"grenade_m67", "grenade_m84", "grenade_m18", "grenade_anm14"}) cmd("give @s turtsarmory:" + g + " 4");
             cmd("summon minecraft:husk 0.5 -60 -7 {NoAI:1b,PersistenceRequired:1b}"); }); // husks don't burn in daylight
         at(1034, () -> { mc.player.getInventory().selected = 0; look(180, -5); });
         // M67, underhand toward the zombie
@@ -293,7 +294,7 @@ final class AutoTestCore {
         at(1471, () -> mc.options.keyUse.setDown(false));
         at(1490, () -> logGrenades("an-m14 quick click, in flight"));
         at(1540, () -> { logZombies("after an-m14"); shot("49_thermite"); });
-        at(1546, () -> { cmd("kill @e[type=minecraft:husk]"); cmd("kill @e[type=modernarmory:grenade]"); cmd("difficulty peaceful"); });
+        at(1546, () -> { cmd("kill @e[type=minecraft:husk]"); cmd("kill @e[type=turtsarmory:grenade]"); cmd("difficulty peaceful"); });
         // drones: scout (deploy, fly, spot, link loss, controller, pickup) and FPV (arming, impact, air burst)
         AutoTestDrones.script(DRONES_START);
         // hit registration on a moving target, with and without lag compensation
@@ -354,7 +355,11 @@ final class AutoTestCore {
         AutoTestDroneStill.script(DRONESTILL_START);
         // your own frag hurts you too
         AutoTestSelfFrag.script(SELFFRAG_START);
-        at(SELFFRAG_START + AutoTestSelfFrag.LENGTH + 2, AutoTest::finish);
+        // worlds from before the id changed (modernarmory -> turtsarmory) still load
+        AutoTestLegacyId.script(LEGACYID_START);
+        // a gun is cocked as it is pulled out
+        AutoTestDraw.script(DRAW_START);
+        at(DRAW_START + AutoTestDraw.LENGTH + 2, AutoTest::finish);
     }
 
     private AutoTestCore() {}
@@ -391,10 +396,10 @@ final class AutoTestCore {
     /** Slots 0-3: M4 loadout A (every slot filled), M4 loadout B (ACOG), a bare M2010, M4 with a holo. */
     static void giveLoadouts() {
         cmd("clear @s"); cmd("gamemode creative"); cmd("tp @s 0.5 -60 0.5 180 0");
-        cmd("give @s modernarmory:m4[modernarmory:attachments={OPTIC:\"red_dot\",MUZZLE:\"suppressor_556\",UNDERBARREL:\"vertical_grip\",SIDE:\"laser\",STOCK:\"stock_ctr\",MAGAZINE:\"pmag_40\"}]");
-        cmd("give @s modernarmory:m4[modernarmory:attachments={OPTIC:\"acog\",MUZZLE:\"compensator_556\",UNDERBARREL:\"angled_grip\"}]");
-        cmd("give @s modernarmory:m2010[modernarmory:attachments={}]");
-        cmd("give @s modernarmory:m4[modernarmory:attachments={OPTIC:\"holographic\"}]");
+        cmd("give @s turtsarmory:m4[turtsarmory:attachments={OPTIC:\"red_dot\",MUZZLE:\"suppressor_556\",UNDERBARREL:\"vertical_grip\",SIDE:\"laser\",STOCK:\"stock_ctr\",MAGAZINE:\"pmag_40\"}]");
+        cmd("give @s turtsarmory:m4[turtsarmory:attachments={OPTIC:\"acog\",MUZZLE:\"compensator_556\",UNDERBARREL:\"angled_grip\"}]");
+        cmd("give @s turtsarmory:m2010[turtsarmory:attachments={}]");
+        cmd("give @s turtsarmory:m4[turtsarmory:attachments={OPTIC:\"holographic\"}]");
     }
 
     /** What every section needs when it runs on its own: the range, creative, a known spot and view. */
@@ -408,8 +413,8 @@ final class AutoTestCore {
 
     private static void withRifles(boolean m4a1) {
         baseSetup();
-        cmd("clear @s"); cmd("give @s modernarmory:m4"); cmd("give @s modernarmory:ammo_556 64");
-        if (m4a1) cmd("give @s modernarmory:m4a1");
+        cmd("clear @s"); cmd("give @s turtsarmory:m4"); cmd("give @s turtsarmory:ammo_556 64");
+        if (m4a1) cmd("give @s turtsarmory:m4a1");
     }
 
     /**
@@ -470,6 +475,8 @@ final class AutoTestCore {
     private static final int SCOPESWITCH_START = FLASHCOVER_START + AutoTestFlashCover.LENGTH + 10;
     private static final int DRONESTILL_START = SCOPESWITCH_START + AutoTestScopeSwitch.LENGTH + 10;
     private static final int SELFFRAG_START = DRONESTILL_START + AutoTestDroneStill.LENGTH + 10;
+    private static final int LEGACYID_START = SELFFRAG_START + AutoTestSelfFrag.LENGTH + 10;
+    private static final int DRAW_START = LEGACYID_START + AutoTestLegacyId.LENGTH + 10;
 
     static final java.util.List<AutoTest.Section> SECTIONS = java.util.List.of(
             new AutoTest.Section("range", 20, 360, () -> {}),                 // FP idle/aim/fire/reload, third person, impacts
@@ -478,7 +485,7 @@ final class AutoTestCore {
             new AutoTest.Section("attachments", 600, 716, AutoTestCore::baseSetup), // aiming through each optic
             new AutoTest.Section("gunsmith", 716, 770, () -> { baseSetup(); giveLoadouts(); }),
             new AutoTest.Section("mastery", 770, 824, AutoTestCore::baseSetup),
-            new AutoTest.Section("enderman", 824, 861, () -> { baseSetup(); cmd("clear @s"); cmd("give @s modernarmory:m4"); }),
+            new AutoTest.Section("enderman", 824, 861, () -> { baseSetup(); cmd("clear @s"); cmd("give @s turtsarmory:m4"); }),
             new AutoTest.Section("ui", 861, 880, AutoTestCore::baseSetup),     // inventory mastery tab, mastery screen
             new AutoTest.Section("f5aim", 880, 912, AutoTestCore::baseSetup),  // scoped rifle aimed in third person
             new AutoTest.Section("tracers", 912, 996, AutoTestCore::baseSetup), // tracer ammo, tracer from the muzzle
@@ -513,7 +520,9 @@ final class AutoTestCore {
             new AutoTest.Section("flashcover", FLASHCOVER_START, FLASHCOVER_START + AutoTestFlashCover.LENGTH, AutoTestCore::baseSetup), // flashed: hand over the eyes
             new AutoTest.Section("scopeswitch", SCOPESWITCH_START, SCOPESWITCH_START + AutoTestScopeSwitch.LENGTH, AutoTestCore::baseSetup), // weapon switch drops the scope
             new AutoTest.Section("dronestill", DRONESTILL_START, DRONESTILL_START + AutoTestDroneStill.LENGTH, AutoTestCore::baseSetup), // the body stays put while flying
-            new AutoTest.Section("selffrag", SELFFRAG_START, SELFFRAG_START + AutoTestSelfFrag.LENGTH, AutoTestCore::baseSetup)); // your own frag hurts you
+            new AutoTest.Section("selffrag", SELFFRAG_START, SELFFRAG_START + AutoTestSelfFrag.LENGTH, AutoTestCore::baseSetup), // your own frag hurts you
+            new AutoTest.Section("legacyid", LEGACYID_START, LEGACYID_START + AutoTestLegacyId.LENGTH, AutoTestCore::baseSetup), // old worlds still load
+            new AutoTest.Section("draw", DRAW_START, DRAW_START + AutoTestDraw.LENGTH, AutoTestCore::baseSetup)); // cocked when pulled out
 
     /** Bullets the client is simulating right now (tracer test). */
     private static void logBullets() {

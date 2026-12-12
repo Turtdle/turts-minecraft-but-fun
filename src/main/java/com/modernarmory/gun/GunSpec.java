@@ -27,6 +27,8 @@ import com.modernarmory.ballistics.ProjectileSpec;
  * @param magazineSize       rounds per magazine / belt / tube
  * @param reloadTicks        tactical reload time (round still chambered); TUBE: per shell
  * @param emptyReloadTicks   reload from empty (bolt release / charging handle); TUBE: chambering a shell
+ * @param drawTicks          cocking the gun as it is pulled out (the "draw" animation): it can't fire until done;
+ *                           0 = nothing to cock (a double-action revolver)
  * @param baseDamage         Minecraft damage per projectile (bullet or pellet) at muzzle energy
  *                           (default: {@link DamageModel#forEnergy} of one projectile)
  * @param mechanicalMoa      inherent accuracy of gun + ammo, minutes of angle
@@ -46,7 +48,7 @@ import com.modernarmory.ballistics.ProjectileSpec;
  * @param category           what kind of gun (its creative tab), from its family
  */
 public record GunSpec(Cartridge cartridge, double muzzleVelocity, double rpm, List<FireMode> fireModes, int burstCount,
-                      Feed feed, int magazineSize, int reloadTicks, int emptyReloadTicks, float baseDamage,
+                      Feed feed, int magazineSize, int reloadTicks, int emptyReloadTicks, int drawTicks, float baseDamage,
                       double mechanicalMoa, double hipSpreadDeg, double adsSpreadDeg, double massKg,
                       Support support, double adsSeconds, ViewClass viewClass, GunView sights, SoundSet sounds, Set<AttachmentType> slots,
                       Map<AttachmentType, String> defaultAttachments, Map<String, PartVisibility> parts,
@@ -100,6 +102,7 @@ public record GunSpec(Cartridge cartridge, double muzzleVelocity, double rpm, Li
         b.magazineSize = magazineSize;
         b.reloadTicks = reloadTicks;
         b.emptyReloadTicks = emptyReloadTicks;
+        b.drawTicks = drawTicks;
         b.baseDamage = baseDamage;
         b.mechanicalMoa = mechanicalMoa;
         b.hipSpreadDeg = hipSpreadDeg;
@@ -131,6 +134,7 @@ public record GunSpec(Cartridge cartridge, double muzzleVelocity, double rpm, Li
         private int burstCount = 3;
         private Feed feed = Feed.MAGAZINE;
         private int magazineSize, reloadTicks, emptyReloadTicks;
+        private int drawTicks = 20;
         private float baseDamage = Float.NaN;
         private double mechanicalMoa = Double.NaN, hipSpreadDeg = Double.NaN, adsSpreadDeg = Double.NaN, massKg = Double.NaN;
         private Support support = Support.SHOULDER;
@@ -165,6 +169,13 @@ public record GunSpec(Cartridge cartridge, double muzzleVelocity, double rpm, Li
         public Builder reloadSeconds(double tactical, double empty) {
             return reloadTicks((int) Math.round(tactical * 20), (int) Math.round(empty * 20));
         }
+        /**
+         * Seconds to cock the gun as it is pulled out (rounded to ticks); 0 = nothing to cock. Must match the
+         * length of the model's "draw" animation, which tools/modelgen sets by how the gun is cocked
+         * (templates.DRAW_LENGTH: slide 0.9, AR / side charging handle 1.0, pump 0.9, turn bolt 1.3;
+         * the default is 1.0). The "draw" autotest checks every gun.
+         */
+        public Builder drawSeconds(double s) { this.drawTicks = (int) Math.round(s * 20); return this; }
         /**
          * Minecraft damage per projectile at muzzle energy. Normally left unset: it then follows the
          * mod-wide energy scale ({@link DamageModel#forEnergy}) from the cartridge and velocity.
@@ -218,7 +229,8 @@ public record GunSpec(Cartridge cartridge, double muzzleVelocity, double rpm, Li
          */
         public GunSpec build(String gunId) {
             if (sounds == null && report != null && gunId != null && !fireModes.isEmpty()) {
-                sounds = SoundSets.forGun(gunId, report, fireModes.stream().anyMatch(FireMode::manualCycle), feed == Feed.TUBE);
+                sounds = SoundSets.forGun(gunId, report, fireModes.stream().anyMatch(FireMode::manualCycle), feed == Feed.TUBE,
+                        drawTicks > 0);
             }
             if (Float.isNaN(baseDamage) && cartridge != null && !Double.isNaN(muzzleVelocity)) {
                 baseDamage = DamageModel.forEnergy(cartridge.projectileEnergy(muzzleVelocity));
@@ -246,7 +258,7 @@ public record GunSpec(Cartridge cartridge, double muzzleVelocity, double rpm, Li
                 throw new IllegalStateException("issued scope power without a factory-fitted optic");
             }
             return new GunSpec(cartridge, muzzleVelocity, rpm, List.copyOf(fireModes), burstCount, feed, magazineSize,
-                    reloadTicks, emptyReloadTicks, baseDamage, mechanicalMoa, hipSpreadDeg, adsSpreadDeg, massKg,
+                    reloadTicks, emptyReloadTicks, drawTicks, baseDamage, mechanicalMoa, hipSpreadDeg, adsSpreadDeg, massKg,
                     support, adsSeconds, viewClass, sights, sounds, Collections.unmodifiableSet(EnumSet.copyOf(slots)),
                     Map.copyOf(defaults), Collections.unmodifiableMap(new LinkedHashMap<>(parts)), issuedScopePower, category);
         }

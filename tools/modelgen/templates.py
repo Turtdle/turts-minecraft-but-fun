@@ -32,7 +32,8 @@ CONVENTIONS (verified in game, see the IN-GAME TUNING NOTES in guns/m4.py)
   * Arms: bones `right_arm` / `left_arm`, direct children of root, pivot AT THE HAND. An arm is a
     vertical ARM_W x ARM_LEN x ARM_W player-skin box laid down by the bone rotation
     (rx 90 = forearm straight back, 180 = straight down; ry + = swings toward +X).
-  * Animation names are the ones the Java code plays: `idle`, `fire`, `reload`, `reload_empty`.
+  * Animation names are the ones the Java code plays: `idle`, `fire`, `reload`, `reload_empty`,
+    `draw` (cocking the gun as it is pulled out; build.py adds it from `m.rack`, see `draw`).
     Every template starts and ends at the exact rest pose (checked: a violation raises).
   * Animation templates silently skip OPTIONAL bones that the gun does not have (trigger, bolt,
     shell...). Required bones are listed in each docstring and raise if missing.
@@ -44,6 +45,7 @@ STRUCTURE
   * Clip                      - an Animation with a time scale, optional bones and a rest check
   * HandCycle                 - a hand leaving its grip to work a bolt / charging handle
   * public template functions - arms, mounts, attach, default_part, locators, idle, fire_*, reload_*
+  * Rack / draw               - how the gun is cocked (recorded by the empty reload) and `draw`
 """
 from __future__ import annotations
 
@@ -446,7 +448,9 @@ def fire_bolt(m: Model, bolt_bone: str = "bolt_handle", length: float = 1.30, li
                sticks out to +X. `knob` = knob centre (default 2.5 right of the pivot).
     Bones: root, right_arm, `bolt_bone`; optional trigger."""
     c, rig = Clip(m, "fire", length, 1.30), Rig.of(m)
-    T = HandCycle("right", bolt_bone, knob, lift_deg, pull).write(c, rig, 0.22, 1.02)
+    hc = HandCycle("right", bolt_bone, knob, lift_deg, pull)
+    m.rack = Rack("hand", cycle=hc)                 # the draw works the bolt the same way
+    T = hc.write(c, rig, 0.22, 1.02)
     _kick(c, recoil, rise, 0.04, 0.12, 0.22)
     c.pos(ROOT, {T["grab"]: ZERO, T["up"]: ((0, 0.15, 0), IO), T["back"]: ((0, 0.15, 0.4), OUT),
                  T["fwd"]: ((0, 0.1, -0.2), IN), T["down"]: ((0, -0.1, 0), OUT), T["end"]: (ZERO, IO)})
@@ -617,6 +621,7 @@ def reload_mag(m: Model, mag_bone: str = "magazine", length: float | None = None
         bolt = bolt_bone or "bolt_handle"
         hc = HandCycle(hand, bolt, knob, 70.0 if lift_deg is None and bolt_action else (lift_deg or 0.0),
                        3.0 if pull is None else pull, tuple(also))
+        m.rack = Rack("hand", cycle=hc)
         if hand == "left":                          # straight from the magazine to the handle
             hc.write(c, rig, 1.68, 1.0, start_pos=g, start_rot=arm_r)
         else:
@@ -627,6 +632,7 @@ def reload_mag(m: Model, mag_bone: str = "magazine", length: float | None = None
         bolt = bolt_bone or ("slide" if pistol else "bolt")
         c.need(bolt)
         back = (0, 0, 2.0 if pull is None else pull)
+        m.rack = Rack("slide", bolt, pull=back[2]) if pistol else _rifle_rack(m, bolt, back[2])
         # locked open: opens in the first 0.05 s (the rest-pose rule), held until the release
         c.pos(bolt, {0: ZERO, 0.05: (back, OUT), 2.05: back, 2.1: (ZERO, IN)})
         c.pos(ROOT, {2.1: (_add(cp, (0, 0, -0.3)), OUT), 2.2: (cp, IO)})
@@ -709,6 +715,7 @@ def reload_hk_slap(m: Model, mag_bone: str = "magazine", length: float | None = 
     for bone in (handle, *also):
         c.pos(bone, slide)
     c.done()
+    m.rack = Rack("hand", cycle=HandCycle("left", handle, knob, 0.0, pull, tuple(also)))
     marks = dict(locked=t_lock, mag_out=t_swap + 0.5, mag_in=t_swap + 1.45, mag_slap=t_swap + 1.6,
                  slap=t_slap, home=t_home)
     return {k: round(c.t(v), 3) for k, v in marks.items()}
@@ -768,6 +775,7 @@ def reload_belt(m: Model, cover_bone: str = "feed_cover", box_bone: str = "ammo_
     c.rot(box_bone, {1.35: ZERO, 1.6: ((0, 0, -12), IN), 1.9: (0, 0, -12), 2.25: (ZERO, OUT)})
     if empty:
         hc = HandCycle(charge_hand, charge_bone, knob, 0.0, charge_pull, tuple(charge_also))
+        m.rack = Rack("hand", cycle=hc)
         if charge_hand == "left":
             hc.write(c, rig, 3.65, 0.9, start_pos=L)
         else:
@@ -829,6 +837,10 @@ def reload_shell(m: Model, length: float | None = None, empty: bool = False, *,
     pump = pump_bone if c.has(pump_bone) else None
     if pump is None:
         c.need(bolt_bone)
+        side = _handle_side(m, bolt_bone)
+        m.rack = Rack("hand", cycle=HandCycle(side, bolt_bone, _side_knob(m, bolt_bone, side), 0.0, travel))
+    else:
+        m.rack = Rack("pump", pump, (bolt_bone,) if c.has(bolt_bone) else (), travel)
     back = (0, 0, travel)
     under = o((eject[0] + 0.5, eject[1] - 2.25, eject[2] + 0.5))    # fist below the port, right side
     drop = _add(under, (-0.3, 1.0, 0))                              # shell tipped into the port
@@ -952,3 +964,187 @@ def reload_revolver(m: Model, length: float | None = None, empty: bool = False, 
                              2.12: (ZERO, "step")})
     c.rot(speedloader_bone, {1.7: ZERO, 1.8: ((0, 0, -45), IO), 2.1: (0, 0, -45), 2.12: (ZERO, "step")})
     return c.done()
+
+
+# ======================================================================================
+# DRAW: the gun is cocked as it is pulled out
+# ======================================================================================
+@dataclass(frozen=True)
+class Rack:
+    """How a gun is cocked, which `draw` animates. The empty-reload templates record it as
+    `m.rack` from their own chambering step, so pulling the gun out works the action the same way
+    an empty reload does; a gun with hand-built animations sets `m.rack` itself.
+
+    kind   'slide'  pistol: the left hand racks the slide `bone` overhand and lets it fly home
+           'rear'   AR-type T charging handle `bone` at the rear of the receiver: two fingers of
+                    the right hand pull it back and let go, and it slams home with `also` (the bolt)
+           'pump'   the left hand racks the pump `bone` back and forward (`also`: the bolt)
+           'hand'   `cycle` works a side charging handle (lift 0) or a turn bolt (lift > 0)
+    pull   slide / handle / pump travel in units."""
+    kind: str
+    bone: str | None = None
+    also: tuple = ()
+    pull: float = 2.0
+    cycle: HandCycle | None = None
+
+    @property
+    def motion(self) -> str:
+        """The draw's motion, which sets its length (DRAW_LENGTH) and its sound."""
+        if self.kind != "hand":
+            return self.kind
+        return "turn_bolt" if self.cycle.lift else "straight_pull"
+
+
+# The game raises a newly selected item into view itself (~0.3 s); the action is worked as it comes up.
+DRAW_RAISE = 0.25
+# Seconds each draw motion takes. The game holds fire this long after a gun is pulled out: the
+# Java GunSpec.drawSeconds of every gun must match its "draw" length (the "draw" autotest checks).
+DRAW_LENGTH = {"slide": 0.9, "rear": 1.0, "pump": 0.9, "straight_pull": 1.0, "turn_bolt": 1.3}
+
+
+def _handle_side(m: Model, bone: str) -> str:
+    """'left' or 'right': the side of the gun `bone`'s own boxes stick out further to."""
+    cubes = [c.extent() for c in m.bones[bone].cubes]
+    left = max(-lo[0] for lo, _ in cubes)
+    right = max(hi[0] for _, hi in cubes)
+    return "left" if left >= right else "right"
+
+
+def _side_knob(m: Model, bone: str, side: str) -> Vec:
+    """Where a hand takes hold of `bone` on `side`: the outer end of its box that sticks out
+    furthest that way (a charging-handle knob, the handle of a reciprocating bolt)."""
+    cubes = [c.extent() for c in m.bones[bone].cubes]
+    if side == "left":
+        lo, hi = min(cubes, key=lambda e: e[0][0])
+        x = lo[0] + 0.25
+    else:
+        lo, hi = max(cubes, key=lambda e: e[1][0])
+        x = hi[0] - 0.25
+    return (x, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2)
+
+
+def _rifle_rack(m: Model, bolt: str, pull: float) -> Rack:
+    """The rack of a rifle whose empty reload ends on the bolt release: its charging handle. A T
+    handle across the rear of the receiver (AR pattern) is pulled from above; a side handle (or,
+    without a `charging_handle` bone, the handle on the bolt itself, e.g. the SCAR) from its side."""
+    handle, also = bolt, ()
+    if "charging_handle" in m.bones:
+        lo, hi = part_bounds(m, "charging_handle")
+        if lo[0] < -0.3 and hi[0] > 0.3 and lo[2] >= 0:
+            return Rack("rear", "charging_handle", (bolt,), pull)
+        handle, also = "charging_handle", (bolt,)
+    side = _handle_side(m, handle)
+    return Rack("hand", cycle=HandCycle(side, handle, _side_knob(m, handle, side), 0.0, pull, also))
+
+
+def _arm_rig(m: Model) -> Rig:
+    """`m.rig`, or for a gun whose arms were built by hand (M4, M2010) the 'rifle' hold."""
+    rig = getattr(m, "rig", None)
+    if rig is None:
+        rig = Rig(m.bones[RIGHT_ARM].pivot, m.bones[LEFT_ARM].pivot, "rifle", ARM_STYLES["rifle"])
+    return rig
+
+
+def draw(m: Model, rack: Rack | None = None) -> dict | None:
+    """`draw`: the gun is cocked as it is pulled out; the hands work the action of `rack` (default
+    `m.rack`, recorded by the empty reload). Length DRAW_LENGTH[rack.motion]. Nothing moves for the
+    first DRAW_RAISE seconds, while the game raises the gun into view; then the gun is brought up a
+    little and canted so the action faces the eye, and:
+
+      slide          the left hand comes over the top onto the rear of the slide (0.46), pulls it
+                     back (0.56) and lets go (0.59): it flies home (0.62); hand back by 0.80
+      rear           the right hand leaves the grip and hooks the T handle (0.52), pulls it back
+                     (0.62) and lets go (0.66): handle and bolt slam home (0.70); hand back on the
+                     grip by 0.90 (the left stays on the fore-end)
+      pump           pump racked back 0.30-0.46 and forward 0.52-0.64
+      straight_pull  HandCycle STRAIGHT from 0.25 for 0.72 s (the hand rides the handle home)
+      turn_bolt      HandCycle TURN from 0.25 for 1.02 s
+
+    Returns the key times in seconds by name, for the sound (tools/soundgen/gun_sounds.py): grab
+    (hand on the action), back (at the rear), home (closed, a round chambered); slide / rear also
+    release (let go), pump / turn_bolt also fwd, turn_bolt also unlock. Also kept as
+    `m.draw_marks` and `m.draw_motion`. None (and no animation) without a rack, e.g. a revolver."""
+    r = rack or getattr(m, "rack", None)
+    if r is None:
+        return None
+    rig = _arm_rig(m)
+    motion = r.motion
+    length, R = DRAW_LENGTH[motion], DRAW_RAISE
+    c = Clip(m, "draw", length, length)
+    back = (0, 0, r.pull)
+
+    if motion == "slide":
+        c.need(r.bone, LEFT_ARM)
+        lo, hi = part_bounds(m, r.bone)
+        g = _sub((lo[0] - 0.4, hi[1] - 0.2, hi[2] - 0.9), rig.left_hand)   # fist over the rear serrations
+        gb = _add(g, back)
+        on, grip, pulled, let_go, home = 0.43, 0.46, 0.56, 0.59, 0.62
+        c.pos(LEFT_ARM, {0: ZERO, R: ZERO, on: (g, IO), grip: g, pulled: (gb, OUT), let_go: gb,
+                         let_go + 0.06: (_add(gb, (-0.8, -0.6, 0.2)), OUT), 0.8: (ZERO, IO)})
+        c.rot(LEFT_ARM, {0: ZERO, R: ZERO, on: ((10, -30, 10), IO), let_go + 0.06: (10, -30, 10), 0.8: (ZERO, IO)})  # forearm down-left, off the gun
+        for b in (r.bone, *r.also):
+            c.pos(b, {0: ZERO, grip: ZERO, pulled: (back, OUT), let_go: back, home: (ZERO, IN)})
+        up = (0.3, 0.8, -0.5)
+        c.rot(ROOT, {0: ZERO, R: ZERO, on: (_pitch_roll(6, 18), IO), pulled: (_pitch_roll(7, 20), OUT),
+                     home: (_pitch_roll(5, 16), IN), length: (ZERO, IO)})
+        c.pos(ROOT, {0: ZERO, R: ZERO, on: (up, IO), pulled: (_add(up, (0, 0, -0.5)), OUT),
+                     home: (_add(up, (0, -0.1, -0.1)), IN), length: (ZERO, IO)})
+        marks = dict(grab=grip, back=pulled, release=let_go, home=home)
+
+    elif motion == "rear":
+        # the right hand leaves the grip and hooks two fingers over the T (the left stays on the fore-end):
+        # a reach of a few units, so the arm never swings across the view
+        c.need(r.bone, RIGHT_ARM)
+        lo, hi = part_bounds(m, r.bone)
+        g = _sub((hi[0] - 0.3, hi[1] + 0.2, hi[2] + 0.5), rig.right_hand)   # fingers on the right wing of the T
+        gb = _add(g, back)
+        on, grip, pulled, let_go, home = 0.48, 0.52, 0.62, 0.66, 0.70
+        c.pos(RIGHT_ARM, {0: ZERO, R: ZERO, on: (g, IO), grip: g, pulled: (gb, OUT), let_go: gb,
+                          let_go + 0.06: (_add(gb, (0.6, -0.8, 0.2)), OUT), 0.9: (ZERO, IO)})
+        c.rot(RIGHT_ARM, {0: ZERO, R: ZERO, on: ((8, 0, 0), IO), let_go + 0.06: (8, 0, 0), 0.9: (ZERO, IO)})
+        for b in (r.bone, *r.also):
+            c.pos(b, {0: ZERO, grip: ZERO, pulled: (back, OUT), let_go: back, home: (ZERO, IN)})
+        up = (-0.5, 0.8, -1.0)                     # up a little, top tipped toward the eye
+        c.pos(ROOT, {0: ZERO, R: ZERO, on: (up, IO), pulled: (_add(up, (0, 0, 0.35)), OUT),
+                     home: (_add(up, (0, -0.1, -0.1)), IN), home + 0.08: up, length: (ZERO, IO)})
+        c.rot(ROOT, {0: ZERO, R: ZERO, on: (_pitch_roll(-2, -6), IO), pulled: (_pitch_roll(-1, -7), OUT),
+                     home: (_pitch_roll(-3, -5), IN), home + 0.08: _pitch_roll(-2, -6), length: (ZERO, IO)})
+        marks = dict(grab=grip, back=pulled, release=let_go, home=home)
+
+    elif motion == "pump":
+        c.need(r.bone, LEFT_ARM)
+        grab, pulled, fwd, home = 0.30, 0.46, 0.52, 0.64
+        rack_keys = {0: ZERO, grab: ZERO, pulled: (back, OUT), fwd: back, home: (ZERO, IN)}
+        for b in (r.bone, LEFT_ARM, *r.also):
+            c.pos(b, rack_keys)
+        up = (-0.3, 0.6, -0.8)
+        c.pos(ROOT, {0: ZERO, R: ZERO, grab: (up, IO), pulled: (_add(up, (0, -0.1, 0.35)), OUT),
+                     fwd: (_add(up, (0, -0.1, 0.3)), IO), home: (_add(up, (0, 0.05, -0.3)), IN), length: (ZERO, IO)})
+        c.rot(ROOT, {0: ZERO, R: ZERO, grab: (_pitch_roll(2, 6), IO), pulled: (_pitch_roll(1, 7), OUT),
+                     home: (_pitch_roll(3, 5), IN), length: (ZERO, IO)})
+        marks = dict(grab=grab, back=pulled, fwd=fwd, home=home)
+
+    else:
+        hc = r.cycle
+        if motion == "turn_bolt":
+            T = hc.write(c, rig, R, 1.02)
+            c.pos(ROOT, {0: ZERO, T["grab"]: ZERO, T["up"]: ((0, 0.15, 0), IO), T["back"]: ((0, 0.15, 0.4), OUT),
+                         T["fwd"]: ((0, 0.1, -0.2), IN), T["down"]: ((0, -0.1, 0), OUT), T["end"]: (ZERO, IO)})
+            c.rot(ROOT, {0: ZERO, T["grab"]: ZERO, T["up"]: (_pitch_roll(0.6, -3), IO),
+                         T["back"]: (_pitch_roll(1.2, -3), OUT), T["fwd"]: (_pitch_roll(0.3, -2), IN),
+                         T["down"]: (_pitch_roll(0, 2), OUT), T["end"]: (ZERO, IO)})
+            marks = dict(grab=T["grab"], unlock=T["up"], back=T["back"], fwd=T["fwd"], home=T["down"])
+        else:
+            T = hc.write(c, rig, R, 0.72)
+            left = hc.side == "left"
+            cant = _pitch_roll(2.0, 10.0 if left else -10.0)            # the handle's side toward the eye
+            up = (-0.5, 0.8, -1.5)
+            c.rot(ROOT, {0: ZERO, R: ZERO, T["grab"]: (cant, IO), T["back"]: (_add(cant, _pitch_roll(1.0, 0)), OUT),
+                         T["fwd"]: (cant, IN), length: (ZERO, IO)})
+            c.pos(ROOT, {0: ZERO, R: ZERO, T["grab"]: (up, IO), T["back"]: (_add(up, (0, 0, 0.4)), OUT),
+                         T["fwd"]: (_add(up, (0, -0.05, -0.15)), IN), length: (ZERO, IO)})
+            marks = dict(grab=T["grab"], back=T["back"], home=T["fwd"])
+    c.done()
+    m.draw_marks = {k: round(v, 3) for k, v in marks.items()}
+    m.draw_motion = motion
+    return m.draw_marks

@@ -9,7 +9,7 @@ import net.neoforged.neoforge.client.settings.KeyConflictContext;
 
 public final class KeyBindings {
     /**
-     * 26.x: key categories are registered objects; the label's lang key is "key.category.modernarmory.main"
+     * 26.x: key categories are registered objects; the label's lang key is "key.category.turtsarmory.main"
      * (added through src/main/lang-overlay, since the shared root lang file uses the 1.21.1 key).
      */
     private static final KeyMapping.Category CATEGORY = new KeyMapping.Category(ModernArmory.id("main"));

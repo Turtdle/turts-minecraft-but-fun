@@ -18,7 +18,7 @@ final class AutoTestPose {
     static final int LENGTH = 52;
 
     static void script(int t0) {
-        at(t0, () -> { cmd("clear @s"); cmd("give @s modernarmory:m4"); cmd("gamemode creative"); cmd("time set noon");
+        at(t0, () -> { cmd("clear @s"); cmd("give @s turtsarmory:m4"); cmd("gamemode creative"); cmd("time set noon");
             cmd("tp @s 0.5 -60 0.5 180 0"); });
         at(t0 + 4, () -> { SLOT0.run(); mc().options.setCameraType(CameraType.THIRD_PERSON_FRONT); look(180, 0); });
         at(t0 + 6, () -> mc().options.keyRight.setDown(true));

@@ -25,8 +25,8 @@ final class AutoTestTearGas {
 
     static void script(int t0) {
         at(t0, () -> {
-            cmd("kill @e[type=modernarmory:grenade]"); cmd("effect clear @s");
-            cmd("clear @s"); cmd("gamemode creative"); cmd("time set noon"); cmd("give @s modernarmory:grenade_m7a3");
+            cmd("kill @e[type=turtsarmory:grenade]"); cmd("effect clear @s");
+            cmd("clear @s"); cmd("gamemode creative"); cmd("time set noon"); cmd("give @s turtsarmory:grenade_m7a3");
             cmd("fill -6 -60 -16 6 -55 3 minecraft:air"); cmd("tp @s 0.5 -60 0.5 180 0");
         });
         at(t0 + 4, () -> mc().player.getInventory().setSelectedSlot(0));
@@ -52,7 +52,7 @@ final class AutoTestTearGas {
             boolean ok = cloud != null && insideBlind > 0 && afterLong > 150 && afterShort > 40 && afterShort < 100;
             ModernArmory.LOGGER.info("[autotest] teargas: blind inside {} ticks left; after 5 s in the gas {} ticks, after 1 s {} ticks -> {}",
                     insideBlind, afterLong, afterShort, ok ? "PASS" : "FAIL");
-            cmd("kill @e[type=modernarmory:grenade]"); cmd("effect clear @s");
+            cmd("kill @e[type=turtsarmory:grenade]"); cmd("effect clear @s");
         });
     }
 

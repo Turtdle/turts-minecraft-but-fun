@@ -1,5 +1,5 @@
 {
- "_doc": "Per gun: its view class (must match the GunSpec view class in Guns.java) and optional hand-tuned gui / ground / fixed transforms (otherwise fitted from the model). {\"parent\": \"m4\"} = same model as another gun. Framing per class: src/main/resources/assets/modernarmory/view_classes.json. Apply with: python tools/modelgen/display.py",
+ "_doc": "Per gun: its view class (must match the GunSpec view class in Guns.java) and optional hand-tuned gui / ground / fixed transforms (otherwise fitted from the model). {\"parent\": \"m4\"} = same model as another gun. Framing per class: src/main/resources/assets/turtsarmory/view_classes.json. Apply with: python tools/modelgen/display.py",
  "m4": {
   "view": "RIFLE",
   "gui": {

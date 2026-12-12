@@ -50,7 +50,7 @@ public class GunRenderer extends ArmedItemRenderer<GunItem> {
     record Fitted(Set<String> ids, Set<AttachmentType> slots, @Nullable String muzzle, boolean suppressed, boolean laser,
                   Map<String, PartVisibility> parts) {}
 
-    static final DataTicket<Fitted> FITTED = DataTicket.create("modernarmory_fitted", Fitted.class);
+    static final DataTicket<Fitted> FITTED = DataTicket.create("turtsarmory_fitted", Fitted.class);
 
     public GunRenderer(GunItem gun) {
         super(new DefaultedItemGeoModel<>(ModernArmory.id(gun.modelId())));

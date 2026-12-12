@@ -20,7 +20,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-OUT = Path(__file__).resolve().parents[2] / "src/main/resources/assets/modernarmory/textures/misc/bullet_holes.png"
+OUT = Path(__file__).resolve().parents[2] / "src/main/resources/assets/turtsarmory/textures/misc/bullet_holes.png"
 CELL = 32
 MATERIALS = ["stone", "wood", "metal", "glass", "earth", "fabric"]
 STYLES = ["pixel", "crater", "detailed"]

@@ -24,8 +24,8 @@ final class AutoTestThermite {
 
     static void script(int t0) {
         at(t0, () -> {
-            cmd("kill @e[type=modernarmory:grenade]"); cmd("clear @s"); cmd("gamemode creative"); cmd("time set noon");
-            cmd("give @s modernarmory:grenade_anm14");
+            cmd("kill @e[type=turtsarmory:grenade]"); cmd("clear @s"); cmd("gamemode creative"); cmd("time set noon");
+            cmd("give @s turtsarmory:grenade_anm14");
             cmd("fill -8 -60 -16 8 -55 3 minecraft:air");
             cmd("fill -4 -60 -11 4 -60 -11 minecraft:oak_planks"); // a wooden kerb just past where it lands
             cmd("tp @s 0.5 -60 0.5 180 0");

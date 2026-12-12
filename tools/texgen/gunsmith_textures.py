@@ -7,7 +7,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-A = Path(__file__).resolve().parents[2] / "src/main/resources/assets/modernarmory/textures"
+A = Path(__file__).resolve().parents[2] / "src/main/resources/assets/turtsarmory/textures"
 
 
 def noise(img, box, base, amp, seed):

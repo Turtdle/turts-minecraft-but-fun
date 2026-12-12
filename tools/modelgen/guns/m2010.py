@@ -6,6 +6,7 @@ Same scale and conventions as the M4 (see the IN-GAME TUNING NOTES in m4.py):
 Muzzle toward -Z, right side is +X, trigger near z=0, bore axis at y=5.5.
 """
 import attachments as att
+import templates as T
 from armorygen import Model
 
 BORE_Y = 5.5
@@ -125,6 +126,7 @@ def model() -> Model:
     m.locator("shell_eject", (1.1, BORE_Y, -2.75))
     m.locator("sight_line", (0, SIGHT_Y, EYEPIECE_Z))
     _animations(m)
+    m.rack = T.Rack("hand", cycle=T.HandCycle("right", "bolt_handle", KNOB, BOLT_LIFT, BOLT_PULL))  # "draw"
     return m
 
 

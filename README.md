@@ -1,19 +1,19 @@
-Modern Armory
+Turt's Armory
 =============
 
 Modern firearms for Minecraft, built on NeoForge + GeckoLib: 44 real guns (pistols, SMGs, rifles, marksman and
 sniper rifles, shotguns, machine guns) with real ballistics, attachments and a gunsmith table, gun mastery,
 grenades (frag, flash, smoke, tear gas, thermite), drones, a laser turret and four tiers of body armour.
-Mod id `modernarmory`, package `com.modernarmory`. Works in singleplayer and on servers.
+Mod id `turtsarmory` (`modernarmory` before 1.2.0; old worlds still load), package `com.modernarmory`. Works in singleplayer and on servers.
 
 Playing it
 ----------
 
-**Easiest: the installer.** Download `ModernArmoryInstaller.exe` from the
+**Easiest: the installer.** Download `TurtsArmoryInstaller.exe` from the
 [latest release](https://github.com/Turtdle/modern-armory/releases/latest) and run it. It needs Minecraft Java
 Edition installed and opened once (if it isn't, the installer says so and changes nothing). Pick a game version and
-press Install: it installs NeoForge, Modern Armory and GeckoLib into their own folder
-(`.minecraft\instances\modern-armory-<version>`) and adds a **Modern Armory** profile to the Minecraft Launcher, so
+press Install: it installs NeoForge, Turt's Armory and GeckoLib into their own folder
+(`.minecraft\instances\modern-armory-<version>`) and adds a **Turt's Armory** profile to the Minecraft Launcher, so
 your normal game is left alone. Close the Minecraft Launcher before installing. Windows may warn about an unknown
 publisher (the exe isn't code-signed): click *More info*, then *Run anyway*. Run it again later to update.
 
@@ -75,7 +75,7 @@ Other generated data (each script is the single source of its files):
 python tools/modelgen/display.py        # models/item/<gun>.json display transforms (view classes)
 python tools/modelgen/icons.py [id ...] # attachment inventory icons
 python tools/texgen/make_textures.py    # scope textures, ammo icons
-python tools/soundgen/make_sounds.py    # all sounds (gun_sounds.py: calibre reports, per-gun reload / cycle sounds, sounds.json)
+python tools/soundgen/make_sounds.py    # all sounds (gun_sounds.py: calibre reports, per-gun reload / cycle / draw sounds, sounds.json)
 python tools/datagen/recipes.py         # every recipe, in BOTH formats (1.21.1 root + versions/26.3)
 ```
 

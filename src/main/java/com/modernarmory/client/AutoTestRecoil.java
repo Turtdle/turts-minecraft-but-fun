@@ -17,7 +17,7 @@ import net.minecraft.client.Minecraft;
  * recovery, so it still ends on the start.
  */
 final class AutoTestRecoil {
-    private static final int HOLD = 10, PART = 20 + HOLD + 50;
+    private static final int HOLD = 10, FIRE = 28, PART = FIRE + HOLD + 50; // FIRE: the M4A1 pulled out at t0 + 4 is cocked
     static final int LENGTH = 2 * PART;
     private static float start, peak, startYaw, drift;
     private static String mode = "-";
@@ -29,28 +29,28 @@ final class AutoTestRecoil {
 
     private static void spray(int t0, boolean pullDown) {
         at(t0, () -> {
-            cmd("clear @s"); cmd("gamemode creative"); cmd("give @s modernarmory:m4a1");
+            cmd("clear @s"); cmd("gamemode creative"); cmd("give @s turtsarmory:m4a1");
             cmd("fill -3 -60 -3 3 -55 3 minecraft:air"); cmd("tp @s 0.5 -60 0.5 0 0");
         });
         at(t0 + 4, () -> Minecraft.getInstance().player.getInventory().selected = 0);
         at(t0 + 14, () -> look(0, 5));
-        at(t0 + 18, () -> {
+        at(t0 + FIRE - 2, () -> {
             startYaw = mc_yaw(); drift = 0;
             start = peak = Minecraft.getInstance().player.getXRot();
             var st = Minecraft.getInstance().player.getMainHandItem();
             mode = st.getItem() instanceof GunItem g ? g.fireMode(st).name() : "-";
         });
-        at(t0 + 20, () -> Minecraft.getInstance().options.keyAttack.setDown(true));
+        at(t0 + FIRE, () -> Minecraft.getInstance().options.keyAttack.setDown(true));
         for (int k = 1; k <= HOLD + 6; k++) {
             int kk = k;
-            at(t0 + 20 + k, () -> {
+            at(t0 + FIRE + k, () -> {
                 if (kk == HOLD) Minecraft.getInstance().options.keyAttack.setDown(false);
                 if (pullDown && (kk == 4 || kk == 6 || kk == 8)) Minecraft.getInstance().player.turn(0, 1.0 / 0.15); // the player drags 1 deg down
                 drift = Math.max(drift, Math.abs(mc_yaw() - startYaw));
                 peak = Math.min(peak, Minecraft.getInstance().player.getXRot());
             });
         }
-        at(t0 + 20 + HOLD + 45, () -> {
+        at(t0 + FIRE + HOLD + 45, () -> {
             float yawOff = mc_yaw() - startYaw;
             float end = Minecraft.getInstance().player.getXRot(), climb = start - peak, off = end - start;
             boolean ok = mode.equals(FireMode.AUTO.name()) && climb > 1f && Math.abs(off) < 0.25f && Math.abs(yawOff) < 0.25f;

@@ -22,7 +22,7 @@ final class AutoTestFlashCover {
 
     static void script(int t0) {
         at(t0 + 1, () -> {
-            cmd("gamemode creative"); cmd("clear @s"); cmd("time set noon"); cmd("give @s modernarmory:m4");
+            cmd("gamemode creative"); cmd("clear @s"); cmd("time set noon"); cmd("give @s turtsarmory:m4");
             cmd("tp @s 0.5 -60 0.5 180 0");
         });
         at(t0 + 4, () -> { AutoTest.mc().player.getInventory().setSelectedSlot(0); look(180, 0); AutoTest.mc().options.setCameraType(CameraType.THIRD_PERSON_FRONT); });
@@ -33,7 +33,7 @@ final class AutoTestFlashCover {
         at(t0 + 22, () -> AutoTest.mc().options.setCameraType(CameraType.THIRD_PERSON_BACK));
         at(t0 + 26, () -> shot("flashcover_3_from_behind"));
         // a real flashbang at your feet, looking at it
-        at(t0 + 70, () -> { AutoTest.mc().options.setCameraType(CameraType.FIRST_PERSON); cmd("give @s modernarmory:grenade_m84"); });
+        at(t0 + 70, () -> { AutoTest.mc().options.setCameraType(CameraType.FIRST_PERSON); cmd("give @s turtsarmory:grenade_m84"); });
         at(t0 + 74, () -> { AutoTest.mc().player.getInventory().setSelectedSlot(1); look(180, 60); startedBefore = FlashCover.started; peak = 0; });
         at(t0 + 76, () -> AutoTest.mc().options.keyUse.setDown(true));
         at(t0 + 86, () -> AutoTest.mc().options.keyUse.setDown(false));

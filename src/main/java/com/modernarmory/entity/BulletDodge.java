@@ -16,7 +16,7 @@ import net.minecraft.world.entity.EntityType;
 
 /**
  * Mobs that teleport away from projectiles (endermen; entity type tag
- * {@code modernarmory:dodges_first_bullet}) dodge the first bullet: it is dealt as a projectile, so
+ * {@code turtsarmory:dodges_first_bullet}) dodge the first bullet: it is dealt as a projectile, so
  * vanilla makes them teleport. For a while after that (config bulletDodgeCooldownSeconds) bullets
  * use {@link ModDamageTypes#BULLET_DIRECT}, which is not a projectile, so they hit and anger the mob.
  * Server side only; the memory is per loaded entity and is not saved.

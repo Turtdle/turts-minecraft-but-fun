@@ -12,6 +12,9 @@ per gun how many coplanar overlaps were found and fixed, warning about any left 
 
 Each file in guns/ defines `def model() -> armorygen.Model`.
 Outputs go straight into the mod's assets; previews go to tools/modelgen/previews/.
+Every gun also gets its `draw` animation (cocking it as it is pulled out) from the rack its empty
+reload recorded (templates.draw); its motion, length and key times go to draws.json, where
+tools/soundgen/gun_sounds.py times the "<gun>_draw" sound to it.
 The item model JSON's display transforms are then (re)written by display.py from the gun's view
 class (display_items.json + view_classes.json), so framing is never hand-edited per gun.
 The geo / texture / animations always contain every bone (all attachments). A gun may set
@@ -27,9 +30,11 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 ROOT = HERE.parent.parent
 import display  # noqa: E402  (needs HERE on sys.path)
+import templates as T  # noqa: E402
 
-ASSETS = ROOT / "src" / "main" / "resources" / "assets" / "modernarmory"
+ASSETS = ROOT / "src" / "main" / "resources" / "assets" / "turtsarmory"
 PREVIEWS = HERE / "previews"
+DRAWS = HERE / "draws.json"
 
 
 def load(path: Path):
@@ -37,6 +42,14 @@ def load(path: Path):
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod.model()
+
+
+def add_draw(name: str, m, draws: dict) -> None:
+    """The gun's `draw` animation (unless its file made one) and its entry in draws.json."""
+    if "draw" not in m.animations:
+        T.draw(m)
+    if "draw" in m.animations and hasattr(m, "draw_marks"):
+        draws[name] = {"motion": m.draw_motion, "length": m.animations["draw"].length, "marks": m.draw_marks}
 
 
 def zfight_line(name: str, z: dict) -> str:
@@ -54,8 +67,10 @@ def main(names):
         if missing:
             sys.exit(f"no such gun spec: {', '.join(sorted(missing))}")
     left = {}
+    draws = json.loads(DRAWS.read_text(encoding="utf-8")) if DRAWS.exists() else {}
     for f in files:
         m = load(f)
+        add_draw(f.stem, m, draws)
         if check:
             z = m.fix_coplanar_overlaps()  # in memory only
             print(zfight_line(f.stem, z))
@@ -74,6 +89,8 @@ def main(names):
             display.main([f.stem])
         else:
             print(f"note: {f.stem} is not in display_items.json; add it to get view-class framing")
+    if not check:
+        DRAWS.write_text(json.dumps(dict(sorted(draws.items())), indent=1) + "\n", encoding="utf-8")
     if left:
         print(f"WARNING: coplanar overlaps left in {len(left)} gun(s): {left}")
         if check:

@@ -17,7 +17,7 @@ import armorygen as ag  # noqa: E402
 import attachments as at  # noqa: E402
 import sprite  # noqa: E402
 
-ASSETS = HERE.parent.parent / "src" / "main" / "resources" / "assets" / "modernarmory"
+ASSETS = HERE.parent.parent / "src" / "main" / "resources" / "assets" / "turtsarmory"
 IDS = ["red_dot", "holographic", "acog", "sniper_scope", "lpvo_m157", "micro_red_dot",
        "suppressor_556", "compensator_556", "suppressor_300",
        "suppressor_9mm", "suppressor_762", "suppressor_762_short", "suppressor_68_short", "compensator_762", "suppressor_338", "muzzle_brake_50",
@@ -38,7 +38,7 @@ def main():
     (ASSETS / "models" / "item").mkdir(parents=True, exist_ok=True)
     for i in sys.argv[1:] or IDS:
         icon(i).save(ASSETS / "textures" / "item" / f"{i}.png")
-        json.dump({"parent": "minecraft:item/generated", "textures": {"layer0": f"modernarmory:item/{i}"}},
+        json.dump({"parent": "minecraft:item/generated", "textures": {"layer0": f"turtsarmory:item/{i}"}},
                   open(ASSETS / "models" / "item" / f"{i}.json", "w"), indent=1)
         print("icon", i)
 

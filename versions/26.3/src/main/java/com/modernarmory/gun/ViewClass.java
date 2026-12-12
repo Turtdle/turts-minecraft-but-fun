@@ -30,7 +30,7 @@ public enum ViewClass {
     /** Handheld devices: a packed drone carried in the right hand, the two-handed drone controller. */
     DEVICE;
 
-    public static final String RESOURCE = "/assets/modernarmory/view_classes.json";
+    public static final String RESOURCE = "/assets/turtsarmory/view_classes.json";
 
     public Framing framing() {
         return Loaded.FRAMINGS.get(this);

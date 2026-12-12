@@ -25,7 +25,7 @@ import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEve
  * pose that poses both arms; how far the hand is up rides in the player's render state ({@link #PROGRESS}).
  */
 public final class FlashCover {
-    /** Enum extension (META-INF/enumextensions-26.json): HumanoidModel.ArmPose MODERNARMORY_FLASHED. */
+    /** Enum extension (META-INF/enumextensions-26.json): HumanoidModel.ArmPose TURTSARMORY_FLASHED. */
     public static final EnumProxy<HumanoidModel.ArmPose> ARM_POSE = new EnumProxy<>(HumanoidModel.ArmPose.class, true, true,
             (IArmPoseTransformer) FlashCover::transform);
     /** The cover progress of the player a render state was made from. */

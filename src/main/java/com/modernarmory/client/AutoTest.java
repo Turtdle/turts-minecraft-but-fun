@@ -244,8 +244,8 @@ public final class AutoTest {
         cmd("setblock 0 -59 -6 minecraft:sugar_cane");
         // display checks behind the firing line: item frame + dropped item
         cmd("fill 3 -60 4 6 -58 4 minecraft:smooth_stone");
-        cmd("summon minecraft:item_frame 4 -59 3 {Facing:2b,Item:{id:\"modernarmory:m4\",count:1}}");
-        cmd("summon minecraft:item 5.5 -60 2.5 {Item:{id:\"modernarmory:m4\",count:1},PickupDelay:32767,Age:-32768}");
+        cmd("summon minecraft:item_frame 4 -59 3 {Facing:2b,Item:{id:\"turtsarmory:m4\",count:1}}");
+        cmd("summon minecraft:item 5.5 -60 2.5 {Item:{id:\"turtsarmory:m4\",count:1},PickupDelay:32767,Age:-32768}");
         cmd("summon minecraft:armor_stand 4.5 -60 0.2 {Rotation:[90f,0f],Invisible:1b,NoGravity:1b,Marker:0b}");
         cmd("summon minecraft:armor_stand 0.5 -55 -0.3 {Rotation:[180f,90f],Invisible:1b,NoGravity:1b}");
     }
@@ -285,7 +285,7 @@ public final class AutoTest {
             }
             // every sound of its set must exist in sounds.json (tools/soundgen/gun_sounds.py)
             var ss = def.spec().sounds();
-            for (var sup : java.util.Arrays.asList(ss.fire(), ss.fireSuppressed(), ss.reload(), ss.reloadEmpty(), ss.shellInsert(), ss.cycle())) {
+            for (var sup : java.util.Arrays.asList(ss.fire(), ss.fireSuppressed(), ss.reload(), ss.reloadEmpty(), ss.shellInsert(), ss.cycle(), ss.draw())) {
                 if (sup == null) continue;
                 var loc = sup.get().getLocation();
                 if (mc.getSoundManager().getSoundEvent(loc) == null) {

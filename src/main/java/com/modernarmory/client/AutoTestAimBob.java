@@ -18,7 +18,7 @@ final class AutoTestAimBob {
 
     static void script(int t0) {
         at(t0, () -> {
-            cmd("clear @s"); cmd("gamemode creative"); cmd("give @s modernarmory:m4"); cmd("gunmastery set @s m4 0");
+            cmd("clear @s"); cmd("gamemode creative"); cmd("give @s turtsarmory:m4"); cmd("gunmastery set @s m4 0");
             cmd("fill -3 -60 -3 3 -55 30 minecraft:air"); cmd("tp @s 0.5 -60 0.5 0 0");
         });
         at(t0 + 4, () -> Minecraft.getInstance().player.getInventory().selected = 0);

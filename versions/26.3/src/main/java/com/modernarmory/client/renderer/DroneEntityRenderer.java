@@ -40,7 +40,7 @@ public class DroneEntityRenderer extends GeoEntityRenderer<DroneEntity, EntityRe
     record DronePose(String type, org.joml.Quaternionf attitude, float rotorDeg, float gimbalPitch, boolean gimbal,
                      float scale, float halfHeight) {}
 
-    static final DataTicket<DronePose> POSE = DataTicket.create("modernarmory_drone_pose", DronePose.class);
+    static final DataTicket<DronePose> POSE = DataTicket.create("turtsarmory_drone_pose", DronePose.class);
 
     public DroneEntityRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new Model());

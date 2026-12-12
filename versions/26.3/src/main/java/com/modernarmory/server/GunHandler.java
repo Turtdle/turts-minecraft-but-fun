@@ -45,7 +45,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /**
  * Server-authoritative shots, ammo and reloads. The shooter's client decides when the trigger fires a round
  * (fire mode, cyclic rate: client.ShotPredictor, so the shot shows at once) and sends a {@link ShootPayload};
- * the server checks the gun may fire (in that slot, loaded, not reloading, not faster than its cyclic rate)
+ * the server checks the gun may fire (in that slot, loaded, not reloading, not still being cocked after it was
+ * pulled out, not faster than its cyclic rate)
  * and fires the real projectiles from the same random seed ({@link ShotMath}), so they fly where the
  * client's did. Damage is only ever done here. Clients also send "trigger held / aiming" state and reload /
  * fire-select requests.
@@ -66,6 +67,11 @@ public final class GunHandler {
     private static final float MAX_AIM_DIFF = 30f;
     /** The client's spread is used (so its tracer matches) unless tighter than this share of the server's own. */
     private static final double MIN_SPREAD_SHARE = 0.75;
+    /**
+     * A shot may arrive this many ticks before the server has finished cocking a gun that was just pulled out:
+     * the shooter's client started cocking it when it switched, a little before the server heard of the switch.
+     */
+    private static final int DRAW_GRACE_TICKS = 2;
 
     private static final class State {
         boolean aiming;
@@ -74,6 +80,11 @@ public final class GunHandler {
         /** Rounds that may be fired now (fire-rate limit), refilled at the gun's cyclic rate. */
         double credit = MAX_CREDIT;
         long creditNanos = System.nanoTime();
+        /** The gun in hand last tick (hotbar slot and item): pulling out another one cocks it. */
+        int heldSlot = -1;
+        Item heldItem;
+        /** Ticks until the gun just pulled out is cocked and may fire ({@link GunSpec#drawTicks()}). */
+        int drawLeft;
         /** What the client was last told (GunStatePayload); null = nothing yet. */
         Boolean sentReloading, sentInfinite;
 
@@ -115,6 +126,7 @@ public final class GunHandler {
         ItemStack stack = player.getMainHandItem();
         boolean ok = p.slot() == slot && stack.getItem() instanceof GunItem && player.isAlive() && !player.isSpectator();
         GunItem gun = ok ? (GunItem) stack.getItem() : null;
+        if (ok && s.drawLeft > DRAW_GRACE_TICKS) ok = false; // still cocking the gun just pulled out
         if (ok && s.reloading()) {
             if (s.reload.interruptible()) {
                 s.reload = null; // tube magazine: stop loading and fire the chambered round
@@ -173,11 +185,20 @@ public final class GunHandler {
     private static void tick(ServerPlayer player) {
         State s = state(player);
         ItemStack stack = player.getMainHandItem();
-        if (!(stack.getItem() instanceof GunItem) || player.isSpectator()) {
+        if (!(stack.getItem() instanceof GunItem gun) || player.isSpectator()) {
             s.reload = null;
+            s.heldSlot = -1; // put away: the next gun pulled out is cocked again
+            s.heldItem = null;
+            s.drawLeft = 0;
         } else {
             // the GeckoLib instance id, so the shooter's client can play the fire animation itself (ShotPredictor)
             GeoItem.getOrAssignId(stack, player.level());
+            int slot = player.getInventory().getSelectedSlot();
+            if (slot != s.heldSlot || gun != s.heldItem) {
+                s.heldSlot = slot;
+                s.heldItem = gun;
+                startDraw(player, gun, stack, s);
+            } else if (s.drawLeft > 0) s.drawLeft--;
             if (s.reloading()) {
                 if (player.getInventory().getSelectedSlot() != s.reloadSlot) s.reload = null; // switching weapons cancels the reload
                 else if (s.reload.tick()) s.reload = null;
@@ -227,12 +248,26 @@ public final class GunHandler {
         GunAnimations.triggerForOthers(gun, player, stack, GunAnimations.FIRE);
     }
 
+    /**
+     * A gun was just pulled out: it is cocked ({@link GunSpec#drawTicks()}) before it can fire. Everyone else sees
+     * and hears it here; the shooter's client plays its own at once (ShotPredictor).
+     */
+    private static void startDraw(ServerPlayer player, GunItem gun, ItemStack stack, State s) {
+        s.drawLeft = gun.spec().drawTicks();
+        if (s.drawLeft <= 0) return;
+        SoundSet sounds = gun.spec().sounds();
+        if (sounds.draw() != null)
+            player.level().playSound(player, player.getX(), player.getEyeY(), player.getZ(), sounds.draw().get(), SoundSource.PLAYERS, 1.0f, 1.0f);
+        GunAnimations.triggerForOthers(gun, player, stack, GunAnimations.DRAW);
+    }
+
     private static void startReload(ServerPlayer player, GunItem gun, State s) {
         if (!s.reloading()) {
             ReloadTask task = gun.spec().feed().startReload(new Reloading(player, gun, player.getInventory().getSelectedSlot()));
             if (task != null) {
                 s.reload = task;
                 s.reloadSlot = player.getInventory().getSelectedSlot();
+                s.drawLeft = 0; // the reload chambers a round itself
             }
         }
         sendState(player, s, true); // the client holds its fire until it hears whether a reload started

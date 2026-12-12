@@ -17,7 +17,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 /**
  * Creative inventory tabs, right after vanilla's Combat tab: one per kind of gun ({@link GunCategory}, in its
  * order, guns in catalog order), then one "Gear" tab with everything else (Gunsmith Table, ammo, attachments,
- * grenades, body armour, drones and the laser turret). Titles are lang keys itemGroup.modernarmory.&lt;id&gt;.
+ * grenades, body armour, drones and the laser turret). Titles are lang keys itemGroup.turtsarmory.&lt;id&gt;.
  */
 public final class ModCreativeTabs {
     public static final DeferredRegister<CreativeModeTab> TABS =
@@ -59,7 +59,7 @@ public final class ModCreativeTabs {
     private static void tab(String id, Supplier<ItemStack> icon, CreativeModeTab.DisplayItemsGenerator items) {
         ResourceKey<CreativeModeTab> before = last;
         DeferredHolder<CreativeModeTab, CreativeModeTab> h = TABS.register(id, () -> CreativeModeTab.builder()
-                .title(Component.translatable("itemGroup.modernarmory." + id))
+                .title(Component.translatable("itemGroup.turtsarmory." + id))
                 .withTabsBefore(before)
                 .icon(icon)
                 .displayItems(items)

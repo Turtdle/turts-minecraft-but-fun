@@ -33,7 +33,7 @@ final class AutoTestHitreg {
 
     static void script(int t0) {
         at(t0, () -> {
-            cmd("kill @e[type=minecraft:husk]"); cmd("clear @s"); cmd("give @s modernarmory:m4"); cmd("gamemode creative");
+            cmd("kill @e[type=minecraft:husk]"); cmd("clear @s"); cmd("give @s turtsarmory:m4"); cmd("gamemode creative");
             cmd("time set noon"); cmd("difficulty easy"); cmd("tp @s 0.5 -60 0.5 0 0");
             cmd("fill -9 -60 3 9 -50 22 minecraft:air");
             cmd("summon minecraft:husk 0.5 -60 14.5 {NoAI:1b,PersistenceRequired:1b,Silent:1b,Tags:[\"hitreg\"],"

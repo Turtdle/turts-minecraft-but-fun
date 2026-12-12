@@ -9,7 +9,7 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 
 public final class KeyBindings {
-    private static final String CATEGORY = "key.categories.modernarmory";
+    private static final String CATEGORY = "key.categories.turtsarmory";
 
     public static final KeyMapping RELOAD = new KeyMapping("key.modernarmory.reload", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, CATEGORY);

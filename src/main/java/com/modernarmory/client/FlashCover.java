@@ -21,7 +21,7 @@ import net.neoforged.neoforge.client.IArmPoseTransformer;
  * ClientState.onRenderPlayer), a two-handed pose that poses both arms.
  */
 public final class FlashCover {
-    /** Enum extension (META-INF/enumextensions.json): HumanoidModel.ArmPose MODERNARMORY_FLASHED. */
+    /** Enum extension (META-INF/enumextensions.json): HumanoidModel.ArmPose TURTSARMORY_FLASHED. */
     public static final EnumProxy<HumanoidModel.ArmPose> ARM_POSE = new EnumProxy<>(HumanoidModel.ArmPose.class, true,
             (IArmPoseTransformer) FlashCover::transform);
 

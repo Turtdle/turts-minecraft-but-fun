@@ -30,7 +30,7 @@ import shot_styles as ss
 
 SR = ms.SR
 LOOP = 2.0
-SOUNDS_JSON = Path(__file__).resolve().parents[2] / "src/main/resources/assets/modernarmory/sounds.json"
+SOUNDS_JSON = Path(__file__).resolve().parents[2] / "src/main/resources/assets/turtsarmory/sounds.json"
 
 
 def _periodic_noise(n, rng, lo, hi):
@@ -136,10 +136,10 @@ EVENTS = {
 def update_sounds_json():
     data = json.load(open(SOUNDS_JSON, encoding="utf-8"))
     for event, (vol, sub) in EVENTS.items():
-        entry = {"name": "modernarmory:" + event, "volume": vol}
+        entry = {"name": "turtsarmory:" + event, "volume": vol}
         if event.startswith("drone_rotor"):
             entry["stream"] = False
-        data[event] = {"sounds": [entry], "subtitle": "subtitles.modernarmory." + sub}
+        data[event] = {"sounds": [entry], "subtitle": "subtitles.turtsarmory." + sub}
     json.dump(data, open(SOUNDS_JSON, "w", encoding="utf-8"), indent=2)
     __import__("sound_ranges").main()  # keep other players' hearing distances (sound_ranges.py)
 

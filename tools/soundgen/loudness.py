@@ -18,8 +18,8 @@ import soundfile as sf
 from scipy.signal import butter, sosfilt
 
 ROOT = Path(__file__).resolve().parents[2]
-SOUNDS = ROOT / "src/main/resources/assets/modernarmory/sounds"
-SOUNDS_JSON = ROOT / "src/main/resources/assets/modernarmory/sounds.json"
+SOUNDS = ROOT / "src/main/resources/assets/turtsarmory/sounds"
+SOUNDS_JSON = ROOT / "src/main/resources/assets/turtsarmory/sounds.json"
 
 # where the two reference guns sit in game. loud: ~0.65x the original voicing (2026-11-19). suppressed: 4 dB
 # under the loud M4 (raised from 9.5 dB under after "suppressed noises are too quiet", 2026-11-19)

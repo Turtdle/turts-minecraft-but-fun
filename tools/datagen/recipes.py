@@ -1,9 +1,9 @@
 """
 Every crafting recipe of the mod, in ONE table, written in both recipe formats:
 
-  * Minecraft 1.21.1 (root project):   src/main/resources/data/modernarmory/recipe/<id>.json
+  * Minecraft 1.21.1 (root project):   src/main/resources/data/turtsarmory/recipe/<id>.json
     ingredients as {"item": "<id>"}
-  * Minecraft 26.3 (versions/26.3):     versions/26.3/src/main/resources/data/modernarmory/recipe/<id>.json
+  * Minecraft 26.3 (versions/26.3):     versions/26.3/src/main/resources/data/turtsarmory/recipe/<id>.json
     ingredients as plain "<id>" strings
 
     python tools/datagen/recipes.py
@@ -17,8 +17,8 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT_121 = ROOT / "src/main/resources/data/modernarmory/recipe"
-OUT_263 = ROOT / "versions/26.3/src/main/resources/data/modernarmory/recipe"
+OUT_121 = ROOT / "src/main/resources/data/turtsarmory/recipe"
+OUT_263 = ROOT / "versions/26.3/src/main/resources/data/turtsarmory/recipe"
 
 MC = "minecraft:"
 I, B, N, T = MC + "iron_ingot", MC + "iron_block", MC + "iron_nugget", MC + "tripwire_hook"
@@ -50,7 +50,7 @@ RECIPES = {
     "vector": shaped(["III", "DT ", "N  "], {"I": I, "D": BLACK, "T": T, "N": N}),
     # ---- carbines / assault rifles -------------------------------------------------------------
     "m4": shaped(["III", "DBT"], {"I": I, "D": BLACK, "B": B, "T": T}),
-    "m4a1": shapeless(["modernarmory:m4", MC + "redstone"]),
+    "m4a1": shapeless(["turtsarmory:m4", MC + "redstone"]),
     "m16a4": shaped(["III", "DBT", "S  "], {"I": I, "D": BLACK, "B": B, "T": T, "S": S}),
     "hk416": shaped(["III", "DBT", "C  "], {"I": I, "D": BLACK, "B": B, "T": T, "C": C}),
     "mcx": shaped(["III", "DBT"], {"I": I, "D": BROWN, "B": B, "T": T}),
@@ -126,23 +126,23 @@ RECIPES = {
     # aramid is woven from string and comes out golden yellow, like real Kevlar; plates are steel over fabric,
     # ceramic plates a fired ceramic face (brick) on a rifle plate's backing
     "aramid_fabric": shapeless([MC + "string"] * 4 + [MC + "yellow_dye"], 2),
-    "rifle_plate": shaped(["SS", "FF"], {"S": "modernarmory:steel_ingot", "F": "modernarmory:aramid_fabric"}),
-    "ceramic_plate": shaped(["KK", "RF"], {"K": MC + "brick", "R": "modernarmory:rifle_plate",
-                                           "F": "modernarmory:aramid_fabric"}),
+    "rifle_plate": shaped(["SS", "FF"], {"S": "turtsarmory:steel_ingot", "F": "turtsarmory:aramid_fabric"}),
+    "ceramic_plate": shaped(["KK", "RF"], {"K": MC + "brick", "R": "turtsarmory:rifle_plate",
+                                           "F": "turtsarmory:aramid_fabric"}),
     # 1. police: soft armour, all fabric
-    "police_vest": shaped(["F F", "FFF", "FFF"], {"F": "modernarmory:aramid_fabric"}),
-    "police_helmet": shaped(["FFF", "F F"], {"F": "modernarmory:aramid_fabric"}),
+    "police_vest": shaped(["F F", "FFF", "FFF"], {"F": "turtsarmory:aramid_fabric"}),
+    "police_helmet": shaped(["FFF", "F F"], {"F": "turtsarmory:aramid_fabric"}),
     # 2. light military: a carrier with front and back rifle plates; FAST helmet with its NVG mount
-    "plate_carrier": shaped(["F F", "RFR", "FFF"], {"F": "modernarmory:aramid_fabric", "R": "modernarmory:rifle_plate"}),
-    "fast_helmet": shaped(["FNF", "F F"], {"F": "modernarmory:aramid_fabric", "N": N}),
+    "plate_carrier": shaped(["F F", "RFR", "FFF"], {"F": "turtsarmory:aramid_fabric", "R": "turtsarmory:rifle_plate"}),
+    "fast_helmet": shaped(["FNF", "F F"], {"F": "turtsarmory:aramid_fabric", "N": N}),
     # 3. heavy military: ceramic front / back plates, rifle side plates; the ECH a plate-grade shell
-    "iotv": shaped(["F F", "PFP", "RFR"], {"F": "modernarmory:aramid_fabric", "P": "modernarmory:ceramic_plate",
-                                           "R": "modernarmory:rifle_plate"}),
-    "ech_helmet": shaped(["FRF", "F F"], {"F": "modernarmory:aramid_fabric", "R": "modernarmory:rifle_plate"}),
+    "iotv": shaped(["F F", "PFP", "RFR"], {"F": "turtsarmory:aramid_fabric", "P": "turtsarmory:ceramic_plate",
+                                           "R": "turtsarmory:rifle_plate"}),
+    "ech_helmet": shaped(["FRF", "F F"], {"F": "turtsarmory:aramid_fabric", "R": "turtsarmory:rifle_plate"}),
     # 4. juggernaut: the bomb suit, ceramic all over; the helmet's visor is glass
-    "eod_jacket": shaped(["P P", "PBP", "PPP"], {"P": "modernarmory:ceramic_plate", "B": B}),
-    "eod_trousers": shaped(["PPP", "P P", "P P"], {"P": "modernarmory:ceramic_plate"}),
-    "eod_helmet": shaped(["PPP", "PGP"], {"P": "modernarmory:ceramic_plate", "G": MC + "glass_pane"}),
+    "eod_jacket": shaped(["P P", "PBP", "PPP"], {"P": "turtsarmory:ceramic_plate", "B": B}),
+    "eod_trousers": shaped(["PPP", "P P", "P P"], {"P": "turtsarmory:ceramic_plate"}),
+    "eod_helmet": shaped(["PPP", "PGP"], {"P": "turtsarmory:ceramic_plate", "G": MC + "glass_pane"}),
 }
 
 
@@ -160,7 +160,7 @@ def recipe_json(rid, spec, fmt):
         out["key"] = {k: ingredient(v, fmt) for k, v in key.items()}
     else:
         out["ingredients"] = [ingredient(v, fmt) for v in a]
-    out["result"] = {"id": "modernarmory:" + rid, "count": count}
+    out["result"] = {"id": "turtsarmory:" + rid, "count": count}
     return out
 
 

@@ -3,7 +3,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-A = Path(__file__).resolve().parents[2] / "src/main/resources/assets/modernarmory/textures"
+A = Path(__file__).resolve().parents[2] / "src/main/resources/assets/turtsarmory/textures"
 
 
 # Scope textures. The reticle itself is drawn procedurally by ScopeOverlay (front focal plane:

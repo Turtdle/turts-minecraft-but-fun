@@ -35,7 +35,7 @@ final class AutoTestGunCarry {
             cmd("tp @s 0.5 -60 0.5 180 0");
         });
         // 1) no vest: two guns
-        at(t0 + 4, () -> { cmd("give @s modernarmory:m4"); cmd("give @s modernarmory:m590"); cmd("give @s modernarmory:glock17"); });
+        at(t0 + 4, () -> { cmd("give @s turtsarmory:m4"); cmd("give @s turtsarmory:m590"); cmd("give @s turtsarmory:glock17"); });
         at(t0 + 30, () -> server(sp -> {
             int n = GunCarry.count(sp), dropped = guns(sp);
             a = n == 2 && dropped >= 1;
@@ -44,14 +44,14 @@ final class AutoTestGunCarry {
         // 2) in an IOTV: three, and two long guns slow you
         at(t0 + 32, () -> { cmd("kill @e[type=item]"); cmd("clear @s"); });
         at(t0 + 34, () -> server(sp -> sp.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.kevlar().get("iotv").get()))));
-        at(t0 + 36, () -> { cmd("give @s modernarmory:m4"); cmd("give @s modernarmory:m590"); cmd("give @s modernarmory:glock17"); });
+        at(t0 + 36, () -> { cmd("give @s turtsarmory:m4"); cmd("give @s turtsarmory:m590"); cmd("give @s turtsarmory:glock17"); });
         at(t0 + 60, () -> server(sp -> {
             int n = GunCarry.count(sp);
             b = n == 3 && guns(sp) == 0 && GunCarry.loaded(sp);
             lb = "IOTV: carrying " + n + "/" + GunCarry.limit(sp) + ", main arms " + GunCarry.mainArms(sp) + ", slowed " + GunCarry.loaded(sp);
         }));
         // 3) a fourth gun at your feet stays there
-        at(t0 + 62, () -> cmd("summon item ~ ~ ~ {Item:{id:\"modernarmory:mp5\",count:1},PickupDelay:0s}"));
+        at(t0 + 62, () -> cmd("summon item ~ ~ ~ {Item:{id:\"turtsarmory:mp5\",count:1},PickupDelay:0s}"));
         at(t0 + 90, () -> server(sp -> {
             int n = GunCarry.count(sp), left = guns(sp);
             c = n == 3 && left == 1;

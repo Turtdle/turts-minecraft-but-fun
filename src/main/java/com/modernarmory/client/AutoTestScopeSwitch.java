@@ -22,7 +22,7 @@ final class AutoTestScopeSwitch {
         Minecraft mc = Minecraft.getInstance();
         at(t0 + 1, () -> {
             cmd("gamemode creative"); cmd("clear @s"); cmd("time set noon");
-            cmd("give @s modernarmory:m2010"); cmd("give @s modernarmory:awm");
+            cmd("give @s turtsarmory:m2010"); cmd("give @s turtsarmory:awm");
             cmd("tp @s 0.5 -60 0.5 180 0");
         });
         at(t0 + 4, () -> { mc.player.getInventory().selected = 0; look(180, 0); });

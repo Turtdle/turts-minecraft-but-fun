@@ -19,7 +19,7 @@ import soundfile as sf
 import make_sounds as ms
 
 SR = ms.SR
-SOUNDS_JSON = Path(__file__).resolve().parents[2] / "src/main/resources/assets/modernarmory/sounds.json"
+SOUNDS_JSON = Path(__file__).resolve().parents[2] / "src/main/resources/assets/turtsarmory/sounds.json"
 
 
 def _noise(n, rng, lo, hi):
@@ -85,7 +85,7 @@ EVENTS = {"laser_hum": 0.8, "laser_burn": 0.7, "laser_lock": 0.5, "laser_overhea
 def update_sounds_json():
     data = json.load(open(SOUNDS_JSON, encoding="utf-8"))
     for event, vol in EVENTS.items():
-        data[event] = {"sounds": [{"name": "modernarmory:" + event, "volume": vol}], "subtitle": "subtitles.modernarmory." + event}
+        data[event] = {"sounds": [{"name": "turtsarmory:" + event, "volume": vol}], "subtitle": "subtitles.turtsarmory." + event}
     json.dump(data, open(SOUNDS_JSON, "w", encoding="utf-8"), indent=2)
     __import__("sound_ranges").main()  # keep other players' hearing distances (sound_ranges.py)
 

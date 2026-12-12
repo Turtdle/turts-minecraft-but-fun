@@ -24,6 +24,7 @@ public class ModernArmoryClient {
     public ModernArmoryClient(IEventBus modBus, ModContainer container) {
         // Mods > Turt's Armory > Config: the crosshair editor and every other setting
         container.registerExtensionPoint(IConfigScreenFactory.class, SettingsScreen::new);
+        com.modernarmory.LegacyId.migrateConfigs(); // the client constructor may run first
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, CrosshairConfig.SPEC);
 
         modBus.addListener(KeyBindings::register);

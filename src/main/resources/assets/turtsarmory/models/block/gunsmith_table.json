@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "turtsarmory:block/gunsmith_table_front",
+    "down": "minecraft:block/oak_planks",
+    "up": "turtsarmory:block/gunsmith_table_top",
+    "north": "turtsarmory:block/gunsmith_table_front",
+    "south": "turtsarmory:block/gunsmith_table_side",
+    "east": "turtsarmory:block/gunsmith_table_side",
+    "west": "turtsarmory:block/gunsmith_table_front"
+  }
+}

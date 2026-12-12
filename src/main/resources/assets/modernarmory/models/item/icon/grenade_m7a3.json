@@ -1,6 +1,0 @@
-{
- "parent": "minecraft:item/generated",
- "textures": {
-  "layer0": "modernarmory:item/icon/grenade_m7a3"
- }
-}

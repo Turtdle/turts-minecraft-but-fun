@@ -29,7 +29,7 @@ import net.minecraft.world.item.ItemStack;
  *       factory-fitted scope uses the gun's issued power range, GunSpec.issuedScopePower)</li>
  * </ul>
  * GeckoLib 5: baked models live in {@link GeckoLibResources#getBakedModels()}, keyed by the stripped
- * resource id ({@code modernarmory:item/m4}, not {@code geo/item/m4.geo.json}); bone pivots are absolute
+ * resource id ({@code turtsarmory:item/m4}, not {@code geo/item/m4.geo.json}); bone pivots are absolute
  * model coordinates as in GeckoLib 4 ({@link GeoBone#pivotY()} / {@link GeoBone#pivotZ()}).
  */
 public final class GunViews {

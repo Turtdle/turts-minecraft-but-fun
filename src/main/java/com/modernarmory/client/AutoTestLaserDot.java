@@ -19,7 +19,7 @@ final class AutoTestLaserDot {
     static void script(int t0) {
         at(t0, () -> {
             cmd("clear @s"); cmd("gamemode creative"); cmd("time set noon"); cmd("tp @s 0.5 -60 0.5 180 0");
-            cmd("give @s modernarmory:m4[modernarmory:attachments={SIDE:\"laser\"}]");
+            cmd("give @s turtsarmory:m4[turtsarmory:attachments={SIDE:\"laser\"}]");
             cmd("kill @e[type=minecraft:armor_stand,tag=dotcam]");
             cmd("summon minecraft:armor_stand 4.5 -60 -3.5 {Invisible:1b,NoGravity:1b,Marker:1b,Tags:[\"dotcam\"],Rotation:[150f,0f]}");
         });

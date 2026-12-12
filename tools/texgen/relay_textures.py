@@ -17,7 +17,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-A = Path(__file__).resolve().parents[2] / "src/main/resources/assets/modernarmory/textures"
+A = Path(__file__).resolve().parents[2] / "src/main/resources/assets/turtsarmory/textures"
 
 OLIVE = (86, 94, 58)
 OLIVE_DARK = (58, 64, 40)

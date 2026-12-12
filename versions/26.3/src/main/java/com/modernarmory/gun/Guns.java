@@ -106,6 +106,7 @@ public final class Guns {
     public static final GunDefinition ANACONDA = add(GunDefinition.of("anaconda", "Colt Anaconda", GunFamilies.pistol()
             .cartridge(Cartridges.MAG_44).report(Report.MAGNUM_44)
             .feed(Feed.CYLINDER)
+            .drawSeconds(0) // double action: nothing to cock
             .muzzleVelocity(440).rpm(150)
             .magazine(6).reloadSeconds(2.6, 2.6)
             .damage(12.0f)

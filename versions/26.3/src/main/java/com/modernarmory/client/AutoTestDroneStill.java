@@ -21,10 +21,10 @@ final class AutoTestDroneStill {
 
     static void script(int t0) {
         at(t0, () -> {
-            cmd("kill @e[type=modernarmory:drone]"); cmd("clear @s"); cmd("gamemode creative"); cmd("time set noon");
+            cmd("kill @e[type=turtsarmory:drone]"); cmd("clear @s"); cmd("gamemode creative"); cmd("time set noon");
             cmd("fill -6 -60 -30 6 -45 3 minecraft:air");
             cmd("tp @s 0.5 -60 0.5 180 0");
-            cmd("give @s modernarmory:drone_controller"); cmd("give @s modernarmory:drone_scout");
+            cmd("give @s turtsarmory:drone_controller"); cmd("give @s turtsarmory:drone_scout");
             atEntry = null; drift = -1; entered = false;
         });
         at(t0 + 6, () -> { AutoTest.mc().player.getInventory().setSelectedSlot(1); look(180, 40); });
@@ -50,7 +50,7 @@ final class AutoTestDroneStill {
                     entered, String.format("%.2f", drift), ok ? "PASS" : "FAIL");
             if (DronePilot.active()) DronePilot.leave(true, false);
         });
-        at(t0 + 76, () -> { cmd("kill @e[type=modernarmory:drone]"); look(180, 0); });
+        at(t0 + 76, () -> { cmd("kill @e[type=turtsarmory:drone]"); look(180, 0); });
     }
 
     private AutoTestDroneStill() {}

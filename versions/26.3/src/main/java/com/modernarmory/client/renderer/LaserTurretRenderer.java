@@ -33,7 +33,7 @@ public class LaserTurretRenderer extends GeoBlockRenderer<LaserTurretBlockEntity
     /** One turret's pose for this frame: head yaw relative to the base (deg, + = right), director elevation (deg up), facing. */
     record TurretPose(float yaw, float elevation, Direction facing) {}
 
-    static final DataTicket<TurretPose> POSE = DataTicket.create("modernarmory_turret_pose", TurretPose.class);
+    static final DataTicket<TurretPose> POSE = DataTicket.create("turtsarmory_turret_pose", TurretPose.class);
 
     public LaserTurretRenderer(BlockEntityRendererProvider.Context ctx) {
         super(ctx, new DefaultedItemGeoModel<>(ModernArmory.id("laser_turret")));

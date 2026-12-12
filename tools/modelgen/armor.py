@@ -33,7 +33,7 @@ import armorygen as ag  # noqa: E402
 import sprite  # noqa: E402
 
 ROOT = HERE.parent.parent
-ASSETS = ROOT / "src" / "main" / "resources" / "assets" / "modernarmory"
+ASSETS = ROOT / "src" / "main" / "resources" / "assets" / "turtsarmory"
 PREVIEWS = HERE / "previews"
 ICON_DIR = ASSETS / "textures" / "item" / "icon"
 ICON_SIZE = 32
@@ -114,7 +114,7 @@ def _add_mannequin(m: ag.Model):
 
 
 def _item_model(item_id: str) -> dict:
-    return {"parent": "minecraft:item/generated", "textures": {"layer0": f"modernarmory:item/icon/{item_id}"}}
+    return {"parent": "minecraft:item/generated", "textures": {"layer0": f"turtsarmory:item/icon/{item_id}"}}
 
 
 def build_one(path: Path) -> dict:

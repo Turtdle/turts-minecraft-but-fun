@@ -8,10 +8,11 @@ Every crafting recipe of the mod, in ONE table, written in both recipe formats:
 
     python tools/datagen/recipes.py
 
-Costs follow the ammunition / gun class: pistol rounds are cheap, magnum and .50 BMG rounds take
-more copper and powder; pistols are a few ingots, rifles an iron block, machine guns, .338 and .50
-guns several blocks. Letters: I iron ingot, B iron block, N iron nugget, T tripwire hook
-(trigger), D dye (finish), S spyglass (scope) or stick, C copper ingot.
+Guns and attachments are not here: they are made at the Gunsmith Table from blueprints
+(tools/datagen/gunsmithing.py), and this script deletes any crafting recipe left for them (GUNSMITH_ONLY).
+The table itself is 3 steel over 3 leather over 3 planks. Ammo costs follow the calibre: pistol rounds are
+cheap, magnum and .50 BMG rounds take more copper and powder. Letters: I iron ingot, B iron block, N iron
+nugget, T tripwire hook, D dye, S stick, C copper ingot. An ingredient "#ns:tag" is any item of that tag.
 """
 import json
 from pathlib import Path
@@ -36,57 +37,12 @@ def shapeless(ingredients, count=1):
 
 RECIPES = {
     # ---- block ---------------------------------------------------------------------------------
-    "gunsmith_table": shaped(["III", "TCT"], {"I": I, "T": T, "C": MC + "crafting_table"}),
+    "gunsmith_table": shaped(["SSS", "LLL", "PPP"], {"S": "turtsarmory:steel_ingot", "L": MC + "leather",
+                                                     "P": "#minecraft:planks"}),
 
-    # ---- pistols -------------------------------------------------------------------------------
-    "m17": shaped(["II", "TD"], {"I": I, "T": T, "D": BROWN}),
-    "glock17": shaped(["II", "TD"], {"I": I, "T": T, "D": BLACK}),
-    "glock19": shaped(["IN", "TD"], {"I": I, "N": N, "T": T, "D": BLACK}),
-    "usp": shaped(["IN", "DT"], {"I": I, "N": N, "D": BLACK, "T": T}),
-    "m9": shaped(["II", "TN"], {"I": I, "T": T, "N": N}),
-    # ---- submachine guns -----------------------------------------------------------------------
-    "apc9": shaped(["III", " TD"], {"I": I, "T": T, "D": BLACK}),
-    "mpx": shaped(["III", "NTD"], {"I": I, "N": N, "T": T, "D": BLACK}),
-    "vector": shaped(["III", "DT ", "N  "], {"I": I, "D": BLACK, "T": T, "N": N}),
-    # ---- carbines / assault rifles -------------------------------------------------------------
-    "m4": shaped(["III", "DBT"], {"I": I, "D": BLACK, "B": B, "T": T}),
-    "m4a1": shapeless(["turtsarmory:m4", MC + "redstone"]),
-    "m16a4": shaped(["III", "DBT", "S  "], {"I": I, "D": BLACK, "B": B, "T": T, "S": S}),
-    "hk416": shaped(["III", "DBT", "C  "], {"I": I, "D": BLACK, "B": B, "T": T, "C": C}),
-    "mcx": shaped(["III", "DBT"], {"I": I, "D": BROWN, "B": B, "T": T}),
-    "famas": shaped(["III", "DBT", " N "], {"I": I, "D": MC + "gray_dye", "B": B, "T": T, "N": N}),
-    "aug": shaped(["III", "DBT", "G  "], {"I": I, "D": MC + "green_dye", "B": B, "T": T, "G": MC + "glass_pane"}),
-    "ak47": shaped(["III", "PBT"], {"I": I, "P": MC + "oak_planks", "B": B, "T": T}),
-    # ---- battle rifles -------------------------------------------------------------------------
-    "m7": shaped(["III", "DBT", "BC "], {"I": I, "D": BROWN, "B": B, "T": T, "C": C}),
-    "xm8": shaped(["III", "DBT", "CC "], {"I": I, "D": BROWN, "B": B, "T": T, "C": C}),
-    "mk17": shaped(["III", "DBT", "B  "], {"I": I, "D": BROWN, "B": B, "T": T}),
-    "m14": shaped(["III", "PBT", "PP "], {"I": I, "P": MC + "oak_planks", "B": B, "T": T}),
-    # ---- designated marksman rifles ------------------------------------------------------------
-    "mk20": shaped([" S ", "IIB", "D T"], {"S": SG, "I": I, "B": B, "D": BROWN, "T": T}),
-    "m110": shaped([" S ", "IIB", "D T"], {"S": SG, "I": I, "B": B, "D": BLACK, "T": T}),
-    "m110a1": shaped([" S ", "IIB", "DCT"], {"S": SG, "I": I, "B": B, "D": BROWN, "C": C, "T": T}),
-    # ---- sniper rifles -------------------------------------------------------------------------
-    "m2010": shaped([" S ", "IIB", "  T"], {"S": SG, "I": I, "B": B, "T": T}),
-    "mk13": shaped([" S ", "IIB", "B T"], {"S": SG, "I": I, "B": B, "T": T}),
-    "mk21": shaped([" S ", "IBB", "D T"], {"S": SG, "I": I, "B": B, "D": BROWN, "T": T}),
-    "mk22": shaped([" S ", "IBB", "D T"], {"S": SG, "I": I, "B": B, "D": BLACK, "T": T}),
-    "awm": shaped([" S ", "IBB", "DGT"], {"S": SG, "I": I, "B": B, "D": MC + "green_dye", "G": MC + "gold_ingot", "T": T}),
-    "m24": shaped([" S ", "IIB", "DGT"], {"S": SG, "I": I, "B": B, "D": BLACK, "G": MC + "green_dye", "T": T}),
-    # ---- shotguns ------------------------------------------------------------------------------
-    "m590": shaped(["III", "SDT"], {"I": I, "S": S, "D": BLACK, "T": T}),
-    "benelli_m4": shaped(["III", "RDT"], {"I": I, "R": MC + "redstone", "D": BLACK, "T": T}),
-    "m26mass": shaped(["III", "NDT"], {"I": I, "N": N, "D": BLACK, "T": T}),
-    "spas12": shaped(["III", "BDT"], {"I": I, "B": B, "D": BLACK, "T": T}),
-    "aa12": shaped(["III", "BRT", "B  "], {"I": I, "B": B, "R": MC + "redstone", "T": T}),
-    "saiga12": shaped(["III", "NBT"], {"I": I, "N": N, "B": B, "T": T}),
-    # ---- machine guns --------------------------------------------------------------------------
-    "m249": shaped(["III", "BBT"], {"I": I, "B": B, "T": T}),
-    "m250": shaped(["III", "BBT", "DC "], {"I": I, "B": B, "T": T, "D": BROWN, "C": C}),
-    "m240": shaped(["III", "BBT", "III"], {"I": I, "B": B, "T": T}),
-    "m2a1": shaped(["BBB", "ITI", "I I"], {"B": B, "I": I, "T": T}),
-    # ---- anti-materiel -------------------------------------------------------------------------
-    "m107": shaped([" S ", "BBB", "DIT"], {"S": SG, "B": B, "D": BLACK, "I": I, "T": T}),
+    # ---- steel: an ingot is 9 nuggets (ingots come from the blast furnace, steel_ingot.json) ----
+    "steel_nugget": shapeless(["turtsarmory:steel_ingot"], 9),
+    "steel_ingot_from_nuggets": shaped(["NNN", "NNN", "NNN"], {"N": "turtsarmory:steel_nugget"}),
 
     # ---- ammunition (copper = brass case, gunpowder = charge, nuggets = steel / lead) ----------
     "ammo_9x19": shapeless([C, G], 16),
@@ -101,26 +57,6 @@ RECIPES = {
     "ammo_12ga_00": shapeless([MC + "paper", MC + "red_dye", G, C, N, N], 6),
     "ammo_762x39": shapeless([C, G, N, N, N], 10),
     "ammo_45acp": shapeless([C, C, G], 16),
-
-    # ---- attachments ---------------------------------------------------------------------------
-    "red_dot": shapeless([MC + "glass_pane", MC + "redstone", I]),
-    "holographic": shapeless([MC + "glass_pane", MC + "glass_pane", MC + "redstone", I]),
-    "acog": shapeless([SG, MC + "glass_pane", I, MC + "glowstone_dust"]),
-    "sniper_scope": shapeless([SG, SG, I, I]),
-    "suppressor_9mm": shapeless([I, MC + "white_wool"]),
-    "suppressor_556": shapeless([I, I, MC + "white_wool"]),
-    "suppressor_300": shapeless([I, I, I, MC + "white_wool"]),
-    "suppressor_762": shapeless([I, I, I, MC + "white_wool", N]),
-    "suppressor_338": shapeless([I, I, I, I, MC + "white_wool", MC + "white_wool"]),
-    "compensator_556": shapeless([I, N, N]),
-    "compensator_762": shapeless([I, I, N]),
-    "muzzle_brake_50": shapeless([B, N, N]),
-    "vertical_grip": shapeless([S, BLACK, N]),
-    "angled_grip": shapeless([S, BLACK, N, N]),
-    "bipod": shapeless([S, S, I]),
-    "laser": shapeless([MC + "redstone_torch", MC + "glass_pane", I]),
-    "stock_ctr": shapeless([S, S, BLACK, N]),
-    "pmag_40": shapeless([I, BLACK, BLACK, N]),
 
     # ---- body armour (armor.Kevlar): F aramid fabric, R Level III rifle plate, P Level IV ceramic plate
     # aramid is woven from string and comes out golden yellow, like real Kevlar; plates are steel over fabric,
@@ -146,7 +82,25 @@ RECIPES = {
 }
 
 
+# recipe id -> its item, where they differ (the recipe id is the item id otherwise)
+RESULT = {"steel_ingot_from_nuggets": "steel_ingot"}
+
+# Made only at the Gunsmith Table (gunsmith.GunsmithingRecipes): every gun and attachment. main() deletes
+# any crafting recipe file still named after one of them.
+GUNSMITH_ONLY = [
+    "m17", "glock17", "glock19", "usp", "m9", "apc9", "mpx", "vector", "m4", "m4a1",
+    "m16a4", "hk416", "mcx", "famas", "aug", "ak47", "m7", "xm8", "mk17", "m14",
+    "mk20", "m110", "m110a1", "m2010", "mk13", "mk21", "mk22", "awm", "m24", "m590",
+    "benelli_m4", "m26mass", "spas12", "aa12", "saiga12", "m249", "m250", "m240", "m2a1", "m107",
+    "red_dot", "holographic", "acog", "sniper_scope", "suppressor_9mm", "suppressor_556", "suppressor_300", "suppressor_762", "suppressor_338", "compensator_556",
+    "compensator_762", "muzzle_brake_50", "vertical_grip", "angled_grip", "bipod", "laser", "stock_ctr", "pmag_40", "anaconda", "deagle",
+    "mp5", "scorpion_evo3", "lpvo_m157", "micro_red_dot", "suppressor_68_short", "suppressor_762_short",
+]
+
+
 def ingredient(item, fmt):
+    if item.startswith("#"):
+        return {"tag": item[1:]} if fmt == "1.21.1" else item
     return {"item": item} if fmt == "1.21.1" else item
 
 
@@ -160,7 +114,7 @@ def recipe_json(rid, spec, fmt):
         out["key"] = {k: ingredient(v, fmt) for k, v in key.items()}
     else:
         out["ingredients"] = [ingredient(v, fmt) for v in a]
-    out["result"] = {"id": "turtsarmory:" + rid, "count": count}
+    out["result"] = {"id": "turtsarmory:" + RESULT.get(rid, rid), "count": count}
     return out
 
 
@@ -181,11 +135,17 @@ def check_unique():
 
 def main():
     check_unique()
+    gone = 0
     for fmt, out in (("1.21.1", OUT_121), ("26.3", OUT_263)):
         out.mkdir(parents=True, exist_ok=True)
         for rid, spec in RECIPES.items():
             (out / f"{rid}.json").write_text(json.dumps(recipe_json(rid, spec, fmt), indent=2) + "\n", encoding="utf-8")
-    print(f"{len(RECIPES)} recipes x 2 formats")
+        for rid in GUNSMITH_ONLY:
+            f = out / f"{rid}.json"
+            if f.exists():
+                f.unlink()
+                gone += 1
+    print(f"{len(RECIPES)} recipes x 2 formats; {gone} crafting recipes of Gunsmith Table items removed")
 
 
 if __name__ == "__main__":

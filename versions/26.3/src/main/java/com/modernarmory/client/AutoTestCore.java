@@ -159,6 +159,9 @@ final class AutoTestCore {
         at(724, () -> mc().gameMode.useItemOn(mc().player, net.minecraft.world.InteractionHand.MAIN_HAND,
                 new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(0.5, -59.0, -0.5),
                         net.minecraft.core.Direction.UP, new net.minecraft.core.BlockPos(0, -60, -1), false)));
+        // the table opens on its Craft tab: switch to Attachments
+        at(728, () -> mc().gameMode.handleInventoryButtonClick(mc().player.containerMenu.containerId,
+                com.modernarmory.gunsmith.GunsmithCraftMenu.BUTTON_ATTACHMENTS));
         // hotbar slot c is menu slot INV_START + 27 + c
         at(732, () -> gunsmithClick(com.modernarmory.menu.GunsmithMenu.INV_START + 27)); // M4 (loadout A) onto the bench
         at(740, () -> shot("32_gunsmith_m4_loadout_a"));
@@ -360,7 +363,9 @@ final class AutoTestCore {
         AutoTestLegacyId.script(LEGACYID_START);
         // a gun is cocked as it is pulled out
         AutoTestDraw.script(DRAW_START);
-        at(DRAW_START + AutoTestDraw.LENGTH + 2, AutoTest::finish);
+        // guns and attachments are made at the Gunsmith Table
+        AutoTestGunsmithing.script(GUNSMITHING_START);
+        at(GUNSMITHING_START + AutoTestGunsmithing.LENGTH + 2, AutoTest::finish);
     }
 
     private AutoTestCore() {}
@@ -484,6 +489,7 @@ final class AutoTestCore {
     private static final int SELFFRAG_START = DRONESTILL_START + AutoTestDroneStill.LENGTH + 10;
     private static final int LEGACYID_START = SELFFRAG_START + AutoTestSelfFrag.LENGTH + 10;
     private static final int DRAW_START = LEGACYID_START + AutoTestLegacyId.LENGTH + 10;
+    private static final int GUNSMITHING_START = DRAW_START + AutoTestDraw.LENGTH + 10;
 
     static final java.util.List<AutoTest.Section> SECTIONS = java.util.List.of(
             new AutoTest.Section("range", 20, 360, () -> {}),                 // FP idle/aim/fire/reload, third person, impacts
@@ -529,7 +535,8 @@ final class AutoTestCore {
             new AutoTest.Section("dronestill", DRONESTILL_START, DRONESTILL_START + AutoTestDroneStill.LENGTH, AutoTestCore::baseSetup), // the body stays put while flying
             new AutoTest.Section("selffrag", SELFFRAG_START, SELFFRAG_START + AutoTestSelfFrag.LENGTH, AutoTestCore::baseSetup), // your own frag hurts you
             new AutoTest.Section("legacyid", LEGACYID_START, LEGACYID_START + AutoTestLegacyId.LENGTH, AutoTestCore::baseSetup), // old worlds still load
-            new AutoTest.Section("draw", DRAW_START, DRAW_START + AutoTestDraw.LENGTH, AutoTestCore::baseSetup)); // cocked when pulled out
+            new AutoTest.Section("draw", DRAW_START, DRAW_START + AutoTestDraw.LENGTH, AutoTestCore::baseSetup), // cocked when pulled out
+            new AutoTest.Section("gunsmithing", GUNSMITHING_START, GUNSMITHING_START + AutoTestGunsmithing.LENGTH, AutoTestCore::baseSetup)); // making guns at the table
 
     /** Bullets the client is simulating right now (tracer test). */
     private static void logBullets() {

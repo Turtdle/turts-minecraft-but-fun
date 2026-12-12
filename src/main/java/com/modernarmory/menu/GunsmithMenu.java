@@ -19,7 +19,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Gunsmith Table: put a gun in the middle slot and its attachments come off into the part slots
+ * Gunsmith Table, Attachments tab: put a gun in the middle slot and its attachments come off into the part slots
  * around it (each where that part mounts on a gun). Change the parts, then take the modded gun from
  * the result on the right. Taking the result uses up the gun and the parts. Taking the gun back out
  * of the middle slot, or closing the table, fits the parts back onto it, so nothing is lost.
@@ -46,6 +46,8 @@ public class GunsmithMenu extends AbstractContainerMenu {
     public static final int RESULT_X = 200, RESULT_Y = 30;
     public static final int INV_X = 45, INV_Y = 114, HOTBAR_Y = 172;
 
+    /** clickMenuButton: switch to the Craft tab. */
+    public static final int BUTTON_CRAFT = 126;
     public static final int GUN_SLOT = 0, ATT_START = 1, ATT_END = ATT_START + AttachmentType.values().length,
             RESULT_SLOT = ATT_END, INV_START = RESULT_SLOT + 1, INV_END = INV_START + 36;
 
@@ -296,6 +298,14 @@ public class GunsmithMenu extends AbstractContainerMenu {
         if (stack.isEmpty()) slot.set(ItemStack.EMPTY);
         else slot.setChanged();
         return copy;
+    }
+
+    /** Button {@link #BUTTON_CRAFT}: back to the table's Craft tab. */
+    @Override
+    public boolean clickMenuButton(Player p, int id) {
+        if (id != BUTTON_CRAFT) return false;
+        access.execute((level, pos) -> com.modernarmory.block.GunsmithTableBlock.openCraft(p, level, pos));
+        return true;
     }
 
     @Override

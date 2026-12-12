@@ -77,6 +77,7 @@ python tools/modelgen/icons.py [id ...] # attachment inventory icons
 python tools/texgen/make_textures.py    # scope textures, ammo icons
 python tools/soundgen/make_sounds.py    # all sounds (gun_sounds.py: calibre reports, per-gun reload / cycle / draw sounds, sounds.json)
 python tools/datagen/recipes.py         # every recipe, in BOTH formats (1.21.1 root + versions/26.3)
+python tools/datagen/gunsmithing.py     # Gunsmith Table blueprints for every gun and attachment, from the models
 ```
 
 ### Building and running

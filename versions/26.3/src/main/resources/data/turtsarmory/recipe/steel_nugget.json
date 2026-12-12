@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "turtsarmory:steel_ingot"
+  ],
+  "result": {
+    "id": "turtsarmory:steel_nugget",
+    "count": 9
+  }
+}

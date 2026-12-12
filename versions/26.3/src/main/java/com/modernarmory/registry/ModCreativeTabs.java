@@ -38,6 +38,7 @@ public final class ModCreativeTabs {
         tab("gear", () -> ModItems.grenades().values().iterator().next().get().getDefaultInstance(), (params, output) -> {
             output.accept(ModItems.GUNSMITH_TABLE.get());
             output.accept(ModItems.STEEL_INGOT.get());
+            output.accept(ModItems.STEEL_NUGGET.get());
             ModItems.ammo().forEach((id, i) -> {
                 output.accept(i.get());
                 var tracer = ModItems.tracerAmmo().get(id); // the tracer variant right after its ball round

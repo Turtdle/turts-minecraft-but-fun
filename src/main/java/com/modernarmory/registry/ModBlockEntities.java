@@ -20,5 +20,10 @@ public final class ModBlockEntities {
             BLOCK_ENTITIES.register("laser_turret", () -> BlockEntityType.Builder.of(com.modernarmory.laser.LaserTurretBlockEntity::new,
                     ModBlocks.LASER_TURRET.get()).build(null));
 
+    /** Gunsmith Table: the blueprint grid's materials and the work done (gunsmith.GunsmithTableBlockEntity). */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.modernarmory.gunsmith.GunsmithTableBlockEntity>> GUNSMITH_TABLE =
+            BLOCK_ENTITIES.register("gunsmith_table", () -> BlockEntityType.Builder.of(com.modernarmory.gunsmith.GunsmithTableBlockEntity::new,
+                    ModBlocks.GUNSMITH_TABLE.get()).build(null));
+
     private ModBlockEntities() {}
 }

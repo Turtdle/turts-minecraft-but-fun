@@ -26,7 +26,10 @@ public class ModernArmoryClient {
 
         modBus.addListener(KeyBindings::register);
         modBus.addListener(GunGuiModel::wrap); // guns' inventory icons show their fitted attachments (GunIcons)
-        modBus.addListener((RegisterMenuScreensEvent e) -> e.register(ModMenus.GUNSMITH.get(), GunsmithScreen::new));
+        modBus.addListener((RegisterMenuScreensEvent e) -> {
+            e.register(ModMenus.GUNSMITH.get(), GunsmithScreen::new);
+            e.register(ModMenus.GUNSMITH_CRAFT.get(), GunsmithCraftScreen::new);
+        });
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) ->
                 e.registerEntityRenderer(ModEntities.BULLET.get(), BulletRenderer::new));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) ->

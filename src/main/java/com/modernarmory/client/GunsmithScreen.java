@@ -27,7 +27,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Gunsmith Table screen: the gun slot in the middle of a felt bench with the part slots where the
+ * Gunsmith Table screen, Attachments tab (the Craft tab is GunsmithCraftScreen): the gun slot in the middle of a felt bench with the part slots where the
  * parts mount, an arrow, and on the right a big preview of the modded gun with what its parts do.
  * Clicking anywhere on the preview takes the modded gun.
  */
@@ -49,12 +49,24 @@ public class GunsmithScreen extends AbstractContainerScreen<GunsmithMenu> {
         inventoryLabelY = GunsmithMenu.INV_Y - 11;
     }
 
+    @Override
+    protected void init() {
+        super.init();
+        topPos += GunsmithTabs.H / 2; // room for the tabs above the window
+    }
+
     private boolean overPreview(double mx, double my) {
         return mx >= leftPos + PX0 && mx < leftPos + PX1 && my >= topPos + PY0 && my < topPos + PREVIEW_Y1;
     }
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
+        if (GunsmithTabs.at(leftPos, topPos, mx, my) == GunsmithTabs.CRAFT) {
+            minecraft.gameMode.handleInventoryButtonClick(menu.containerId, GunsmithMenu.BUTTON_CRAFT);
+            minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+                    net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.0f));
+            return true;
+        }
         if (overPreview(mx, my) && !menu.result().isEmpty() && (button == 0 || button == 1)) {
             slotClicked(menu.getSlot(GunsmithMenu.RESULT_SLOT), GunsmithMenu.RESULT_SLOT, button,
                     Screen.hasShiftDown() ? ClickType.QUICK_MOVE : ClickType.PICKUP);
@@ -110,6 +122,7 @@ public class GunsmithScreen extends AbstractContainerScreen<GunsmithMenu> {
 
     @Override
     protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
+        GunsmithTabs.render(g, font, leftPos, topPos, GunsmithTabs.ATTACHMENTS, mouseX, mouseY);
         g.blit(BG, leftPos, topPos, 0, 0, imageWidth, imageHeight);
         if (!menu.gun().isEmpty()) {
             for (AttachmentType t : AttachmentType.values()) { // X out part slots this gun can't take

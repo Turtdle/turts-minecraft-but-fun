@@ -1,0 +1,214 @@
+package com.modernarmory.gunsmith;
+
+import com.modernarmory.registry.ModBlockEntities;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.NonNullList;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.Container;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.Containers;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * The Gunsmith Table's workbench: the blueprint it is working to, the materials laid out on its
+ * {@value Blueprint#SIZE}x{@value Blueprint#SIZE} grid, how far the work has got, and the finished item
+ * waiting to be taken. All of it stays in the table: walking away keeps the materials and the progress, and
+ * the work only goes on while someone has the table's Craft tab open. Breaking the table drops everything.
+ */
+public class GunsmithTableBlockEntity extends BlockEntity {
+    public static final int OUTPUT = Blueprint.CELLS, SLOTS = Blueprint.CELLS + 1;
+    /** Data slots shared with the Craft menu: work done (ticks), blueprint index (-1 = none). */
+    public static final int DATA_PROGRESS = 0, DATA_RECIPE = 1, DATA_COUNT = 2;
+
+    private final SimpleContainer items = new SimpleContainer(SLOTS) {
+        @Override
+        public void setChanged() {
+            super.setChanged();
+            GunsmithTableBlockEntity.this.setChanged();
+        }
+    };
+    private int recipe = -1;
+    private int progress;
+    /** Players with the Craft tab open right now (not saved). */
+    private int viewers;
+
+    final ContainerData data = new ContainerData() {
+        @Override
+        public int get(int i) {
+            return i == DATA_PROGRESS ? progress : recipe;
+        }
+
+        @Override
+        public void set(int i, int v) {
+            if (i == DATA_PROGRESS) progress = v;
+            else recipe = v;
+        }
+
+        @Override
+        public int getCount() {
+            return DATA_COUNT;
+        }
+    };
+
+    public GunsmithTableBlockEntity(BlockPos pos, BlockState state) {
+        super(ModBlockEntities.GUNSMITH_TABLE.get(), pos, state);
+    }
+
+    public Container items() {
+        return items;
+    }
+
+    public Blueprint blueprint() {
+        return GunsmithingRecipes.get(recipe);
+    }
+
+    public int progress() {
+        return progress;
+    }
+
+    void addViewer() {
+        viewers++;
+    }
+
+    void removeViewer() {
+        viewers = Math.max(0, viewers - 1);
+    }
+
+    // ---- what the player does -------------------------------------------------------------
+
+    /**
+     * Picks blueprint {@code index} and lays out what the player carries for it. Picking another blueprint
+     * hands back what was on the grid first (and its progress is lost); picking the same one tops it up.
+     */
+    public void select(int index, Player player) {
+        if (GunsmithingRecipes.get(index) == null) return;
+        if (index != recipe) {
+            returnGrid(player);
+            recipe = index;
+            progress = 0;
+        }
+        fill(player);
+        if (blueprint().ticks() == 0) craftIfReady(); // attachments are made at once
+        setChanged();
+    }
+
+    /** Hands everything on the grid back to the player; the blueprint stays picked, its progress starts over. */
+    public void clear(Player player) {
+        returnGrid(player);
+        progress = 0;
+        setChanged();
+    }
+
+    /** Fills each empty cell from the player's inventory with one of what goes there, if they have it. */
+    private void fill(Player player) {
+        Blueprint b = blueprint();
+        if (b == null) return;
+        var inv = player.getInventory();
+        for (int cell = 0; cell < Blueprint.CELLS; cell++) {
+            Ingredient want = b.ingredient(cell);
+            if (want == null || !items.getItem(cell).isEmpty()) continue;
+            for (int s = 0; s < inv.items.size(); s++) {
+                ItemStack st = inv.items.get(s);
+                if (!st.isEmpty() && want.test(st)) {
+                    items.setItem(cell, st.split(1));
+                    break;
+                }
+            }
+        }
+        inv.setChanged();
+    }
+
+    private void returnGrid(Player player) {
+        for (int cell = 0; cell < Blueprint.CELLS; cell++) {
+            ItemStack st = items.removeItemNoUpdate(cell);
+            if (st.isEmpty()) continue;
+            if (!player.getInventory().add(st)) player.drop(st, false);
+        }
+        items.setChanged();
+    }
+
+    // ---- the work -------------------------------------------------------------------------
+
+    /** Every cell of the blueprint holds what it should. */
+    public boolean complete() {
+        Blueprint b = blueprint();
+        if (b == null) return false;
+        for (int cell = 0; cell < Blueprint.CELLS; cell++) {
+            Ingredient want = b.ingredient(cell);
+            if (want != null && !want.test(items.getItem(cell))) return false;
+        }
+        return true;
+    }
+
+    /** There is room in the output for one more of the blueprint's item. */
+    public boolean outputFree() {
+        Blueprint b = blueprint();
+        ItemStack out = items.getItem(OUTPUT);
+        if (b == null) return false;
+        if (out.isEmpty()) return true;
+        return ItemStack.isSameItemSameComponents(out, b.resultStack()) && out.getCount() < out.getMaxStackSize();
+    }
+
+    public static void serverTick(Level level, BlockPos pos, BlockState state, GunsmithTableBlockEntity table) {
+        table.tick();
+    }
+
+    private void tick() {
+        Blueprint b = blueprint();
+        if (viewers <= 0 || b == null || b.ticks() == 0 || !complete() || !outputFree()) return;
+        if (++progress >= b.ticks()) craft();
+        setChanged();
+    }
+
+    private void craftIfReady() {
+        if (complete() && outputFree()) craft();
+    }
+
+    /** The materials are used up and the item lands in the output. */
+    private void craft() {
+        Blueprint b = blueprint();
+        for (int cell = 0; cell < Blueprint.CELLS; cell++) if (b.ingredient(cell) != null) items.setItem(cell, ItemStack.EMPTY);
+        ItemStack out = items.getItem(OUTPUT);
+        if (out.isEmpty()) items.setItem(OUTPUT, b.resultStack());
+        else out.grow(1);
+        progress = 0;
+        items.setChanged();
+    }
+
+    /** The table was broken: drop the materials and the finished item. */
+    public void dropContents(Level level, BlockPos pos) {
+        Containers.dropContents(level, pos, items);
+    }
+
+    // ---- saving -----------------------------------------------------------------------------
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        NonNullList<ItemStack> list = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
+        for (int i = 0; i < SLOTS; i++) list.set(i, items.getItem(i));
+        ContainerHelper.saveAllItems(tag, list, registries);
+        Blueprint b = blueprint();
+        if (b != null) tag.putString("Blueprint", b.id()); // by item id: survives the list changing between versions
+        tag.putInt("Progress", progress);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        NonNullList<ItemStack> list = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
+        ContainerHelper.loadAllItems(tag, list, registries);
+        for (int i = 0; i < SLOTS; i++) items.setItem(i, list.get(i));
+        recipe = tag.contains("Blueprint") ? GunsmithingRecipes.indexOf(tag.getString("Blueprint")) : -1;
+        progress = tag.getInt("Progress");
+    }
+}

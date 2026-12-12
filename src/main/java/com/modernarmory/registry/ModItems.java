@@ -61,6 +61,8 @@ public final class ModItems {
 
     /** Steel: an iron ingot refined in the vanilla Blast Furnace (slow: 30 s per ingot). */
     public static final DeferredItem<Item> STEEL_INGOT = ITEMS.registerSimpleItem("steel_ingot", new Item.Properties());
+    /** A ninth of a steel ingot, for a gun's small metal parts at the Gunsmith Table. */
+    public static final DeferredItem<Item> STEEL_NUGGET = ITEMS.registerSimpleItem("steel_nugget", new Item.Properties());
 
     // ---- body armour (armor.Kevlar) and what it is made of
     /** Aramid fabric: woven para-aramid (Kevlar) fibre, the yellow cloth soft armour is layered from. */

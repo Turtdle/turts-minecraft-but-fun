@@ -26,7 +26,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Gunsmith Table screen: the gun slot in the middle of a felt bench with the part slots where the
+ * Gunsmith Table screen, Attachments tab (the Craft tab is GunsmithCraftScreen): the gun slot in the middle of a felt bench with the part slots where the
  * parts mount, an arrow, and on the right a big preview of the modded gun with what its parts do.
  * Clicking anywhere on the preview takes the modded gun.
  * <p>
@@ -49,12 +49,24 @@ public class GunsmithScreen extends AbstractContainerScreen<GunsmithMenu> {
         inventoryLabelY = GunsmithMenu.INV_Y - 11;
     }
 
+    @Override
+    protected void init() {
+        super.init();
+        topPos += GunsmithTabs.H / 2; // room for the tabs above the window
+    }
+
     private boolean overPreview(double mx, double my) {
         return mx >= leftPos + PX0 && mx < leftPos + PX1 && my >= topPos + PY0 && my < topPos + PREVIEW_Y1;
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (GunsmithTabs.at(leftPos, topPos, event.x(), event.y()) == GunsmithTabs.CRAFT) {
+            minecraft.gameMode.handleInventoryButtonClick(menu.containerId, GunsmithMenu.BUTTON_CRAFT);
+            minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+                    net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.0f));
+            return true;
+        }
         // 26.x numbers mouse buttons like AbstractContainerScreen.getContainerClickButton: 1 = left, 3 = right
         int button = switch (event.button()) { case 1 -> 0; case 3 -> 1; default -> event.button(); };
         if (overPreview(event.x(), event.y()) && !menu.result().isEmpty() && (button == 0 || button == 1)) {
@@ -108,6 +120,7 @@ public class GunsmithScreen extends AbstractContainerScreen<GunsmithMenu> {
     @Override
     public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(g, mouseX, mouseY, partialTick);
+        GunsmithTabs.render(g, font, leftPos, topPos, GunsmithTabs.ATTACHMENTS, mouseX, mouseY);
         g.blit(RenderPipelines.GUI_TEXTURED, BG, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
         if (!menu.gun().isEmpty()) {
             for (AttachmentType t : AttachmentType.values()) { // X out part slots this gun can't take

@@ -14,6 +14,9 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<GunsmithMenu>> GUNSMITH = MENUS.register("gunsmith",
             () -> new MenuType<>(GunsmithMenu::new, FeatureFlags.DEFAULT_FLAGS));
+    /** The Gunsmith Table's Craft tab (gunsmith.GunsmithCraftMenu). */
+    public static final DeferredHolder<MenuType<?>, MenuType<com.modernarmory.gunsmith.GunsmithCraftMenu>> GUNSMITH_CRAFT = MENUS.register("gunsmith_craft",
+            () -> new MenuType<>(com.modernarmory.gunsmith.GunsmithCraftMenu::new, FeatureFlags.DEFAULT_FLAGS));
 
     private ModMenus() {}
 }

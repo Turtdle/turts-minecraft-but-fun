@@ -10,8 +10,8 @@ Every crafting recipe of the mod, in ONE table, written in both recipe formats:
 
 Guns and attachments are not here: they are made at the Gunsmith Table from blueprints
 (tools/datagen/gunsmithing.py), and this script deletes any crafting recipe left for them (GUNSMITH_ONLY).
-The table itself is 3 steel over 3 leather over 3 planks. Ammo costs follow the calibre: pistol rounds are
-cheap, magnum and .50 BMG rounds take more copper and powder. Letters: I iron ingot, B iron block, N iron
+The table itself is 3 steel over 3 leather over 3 planks. Ammo is made at the table too (any plant +
+redstone + copper -> 8 rounds of the calibre picked). Letters: I iron ingot, B iron block, N iron
 nugget, T tripwire hook, D dye, S stick, C copper ingot. An ingredient "#ns:tag" is any item of that tag.
 """
 import json
@@ -47,20 +47,6 @@ RECIPES = {
     # sand = the glass fibre) -------------------------------------------------------------------------------
     "polymer": shapeless(["#minecraft:coals", MC + "sand"], 4),
 
-    # ---- ammunition (copper = brass case, gunpowder = charge, nuggets = steel / lead) ----------
-    "ammo_9x19": shapeless([C, G], 16),
-    "ammo_556": shapeless([C, G, N], 8),
-    "ammo_68x51": shapeless([C, G, N, N], 8),
-    "ammo_762x51": shapeless([C, C, G, G, N, N], 12),
-    "ammo_762_m118lr": shapeless([C, C, G, G, MC + "gold_nugget"], 10),
-    "ammo_300wm": shapeless([C, G, G, N], 4),
-    "ammo_338lm": shapeless([C, C, G, G, G, N], 4),
-    "ammo_338nm": shapeless([C, C, G, G, G, MC + "gold_nugget"], 4),
-    "ammo_50bmg": shapeless([C, C, G, G, G, I], 2),
-    "ammo_12ga_00": shapeless([MC + "paper", MC + "red_dye", G, C, N, N], 6),
-    "ammo_762x39": shapeless([C, G, N, N, N], 10),
-    "ammo_45acp": shapeless([C, C, G], 16),
-
     # ---- body armour (armor.Kevlar): F aramid fabric, R Level III rifle plate, P Level IV ceramic plate
     # aramid is woven from string and comes out golden yellow, like real Kevlar; plates are steel over fabric,
     # ceramic plates a fired ceramic face (brick) on a rifle plate's backing
@@ -88,8 +74,8 @@ RECIPES = {
 # recipe id -> its item, where they differ (the recipe id is the item id otherwise)
 RESULT = {"steel_ingot_from_nuggets": "steel_ingot"}
 
-# Made only at the Gunsmith Table (gunsmith.GunsmithingRecipes): every gun and attachment. main() deletes
-# any crafting recipe file still named after one of them.
+# Made only at the Gunsmith Table (gunsmith.GunsmithingRecipes): every gun, attachment and kind of ammo.
+# main() deletes any crafting recipe file still named after one of them.
 GUNSMITH_ONLY = [
     "m17", "glock17", "glock19", "usp", "m9", "apc9", "mpx", "vector", "m4", "m4a1",
     "m16a4", "hk416", "mcx", "famas", "aug", "ak47", "m7", "xm8", "mk17", "m14",
@@ -98,6 +84,10 @@ GUNSMITH_ONLY = [
     "red_dot", "holographic", "acog", "sniper_scope", "suppressor_9mm", "suppressor_556", "suppressor_300", "suppressor_762", "suppressor_338", "compensator_556",
     "compensator_762", "muzzle_brake_50", "vertical_grip", "angled_grip", "bipod", "laser", "stock_ctr", "pmag_40", "anaconda", "deagle",
     "mp5", "scorpion_evo3", "lpvo_m157", "micro_red_dot", "suppressor_68_short", "suppressor_762_short",
+    # ammo: plant + redstone + copper -> 8 at the table
+    "ammo_9x19", "ammo_556", "ammo_68x51", "ammo_762x51", "ammo_762_m118lr", "ammo_300wm", "ammo_338lm", "ammo_338nm",
+    "ammo_50bmg", "ammo_12ga_00", "ammo_762x39", "ammo_45acp", "ammo_44mag", "ammo_50ae", "ammo_50bmg_tracer", "ammo_556_tracer",
+    "ammo_762x51_tracer",
 ]
 
 

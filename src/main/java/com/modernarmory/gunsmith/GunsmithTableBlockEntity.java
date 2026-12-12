@@ -149,13 +149,13 @@ public class GunsmithTableBlockEntity extends BlockEntity {
         return true;
     }
 
-    /** There is room in the output for one more of the blueprint's item. */
+    /** There is room in the output for one more batch of the blueprint's item. */
     public boolean outputFree() {
         Blueprint b = blueprint();
         ItemStack out = items.getItem(OUTPUT);
         if (b == null) return false;
         if (out.isEmpty()) return true;
-        return ItemStack.isSameItemSameComponents(out, b.resultStack()) && out.getCount() < out.getMaxStackSize();
+        return ItemStack.isSameItemSameComponents(out, b.resultStack()) && out.getCount() + b.count() <= out.getMaxStackSize();
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, GunsmithTableBlockEntity table) {
@@ -179,7 +179,7 @@ public class GunsmithTableBlockEntity extends BlockEntity {
         for (int cell = 0; cell < Blueprint.CELLS; cell++) if (b.ingredient(cell) != null) items.setItem(cell, ItemStack.EMPTY);
         ItemStack out = items.getItem(OUTPUT);
         if (out.isEmpty()) items.setItem(OUTPUT, b.resultStack());
-        else out.grow(1);
+        else out.grow(b.count());
         progress = 0;
         items.setChanged();
     }

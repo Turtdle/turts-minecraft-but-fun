@@ -34,11 +34,11 @@ import net.minecraft.world.item.crafting.Ingredient;
  *   <li>Picking the M4 lays the materials out on the grid (autotest_gunsmith_craft_m4), the work runs while the
  *       Craft tab is open (autotest_gunsmith_working), stops when it is closed and carries on where it was when it
  *       is opened again, and after 15 s an M4 is waiting (autotest_gunsmith_done).</li>
- *   <li>A red dot is made at once. The tabs switch between Craft and Attachments (autotest_gunsmith_attachments_tab).</li>
+ *   <li>A red dot is made at once, and a seed, redstone and copper make 8 rounds of 5.56 (autotest_gunsmith_ammo). The tabs switch between Craft and Attachments (autotest_gunsmith_attachments_tab).</li>
  * </ul>
  */
 final class AutoTestGunsmithing {
-    static final int LENGTH = 430;
+    static final int LENGTH = 440;
     private static final BlockPos TABLE = new BlockPos(0, -60, -2);
     private static final List<String> results = new ArrayList<>();
     private static int progressAtClose = -1, progressAfterWait = -1;
@@ -48,7 +48,7 @@ final class AutoTestGunsmithing {
             results.clear();
             cmd("gamemode survival"); cmd("clear @s"); cmd("time set noon"); cmd("tp @s 0.5 -60 0.5 180 30");
             cmd("setblock 0 -60 -2 turtsarmory:gunsmith_table");
-            for (String i : new String[] {"turtsarmory:steel_ingot", "turtsarmory:steel_nugget", "turtsarmory:polymer",
+            for (String i : new String[] {"turtsarmory:steel_ingot", "turtsarmory:steel_nugget", "turtsarmory:polymer", "minecraft:wheat_seeds", "minecraft:redstone",
                     "minecraft:leather", "minecraft:oak_planks", "minecraft:glass_pane", "minecraft:copper_ingot"})
                 cmd("give @s " + i + " 64");
         });
@@ -94,13 +94,20 @@ final class AutoTestGunsmithing {
             check("a red dot is made at once", out.getItem() == ModItems.ATTACHMENTS.get("red_dot").get(), out.toString());
         });
         at(t0 + 396, () -> shot("gunsmith_red_dot"));
-        at(t0 + 398, () -> press(GunsmithCraftMenu.BUTTON_ATTACHMENTS));
-        at(t0 + 404, () -> {
+        at(t0 + 398, () -> takeOutput());
+        at(t0 + 400, () -> press(GunsmithingRecipes.indexOf("ammo_556")));
+        at(t0 + 406, () -> {
+            ItemStack out = menu() == null ? ItemStack.EMPTY : menu().output();
+            check("a seed, redstone and copper make 8 rounds of 5.56", out.getItem() == item("ammo_556") && out.getCount() == 8, out.toString());
+            shot("gunsmith_ammo");
+        });
+        at(t0 + 408, () -> press(GunsmithCraftMenu.BUTTON_ATTACHMENTS));
+        at(t0 + 414, () -> {
             check("the Attachments tab opens", Minecraft.getInstance().player.containerMenu instanceof GunsmithMenu, "");
             shot("gunsmith_attachments_tab");
         });
-        at(t0 + 406, () -> press(GunsmithMenu.BUTTON_CRAFT));
-        at(t0 + 412, () -> {
+        at(t0 + 416, () -> press(GunsmithMenu.BUTTON_CRAFT));
+        at(t0 + 422, () -> {
             check("and back to Craft", menu() != null, "");
             Minecraft.getInstance().player.closeContainer();
             long passed = results.stream().filter(r -> r.endsWith("PASS")).count();
@@ -127,10 +134,16 @@ final class AutoTestGunsmithing {
                         && ings.get(6).test(new ItemStack(net.minecraft.world.item.Items.BIRCH_PLANKS));
             }
         }
-        check("no crafting recipe makes a gun or attachment", leftover.isEmpty(), leftover.toString());
+        check("no crafting recipe makes a gun, attachment or ammo", leftover.isEmpty(), leftover.toString());
         check("the table is 3 steel / 3 leather / 3 planks", tableOk, "");
-        check("the table makes every gun and attachment", GunsmithingRecipes.all().size() == com.modernarmory.gun.Guns.all().size()
-                + ModItems.ATTACHMENTS.size(), GunsmithingRecipes.all().size() + " blueprints");
+        check("the table makes every gun, attachment and kind of ammo", GunsmithingRecipes.all().size() == com.modernarmory.gun.Guns.all().size()
+                + ModItems.ATTACHMENTS.size() + ModItems.ammo().size() + ModItems.tracerAmmo().size(), GunsmithingRecipes.all().size() + " blueprints");
+    }
+
+    /** Shift-clicks the finished item out of the table. */
+    private static void takeOutput() {
+        var mc = Minecraft.getInstance();
+        mc.gameMode.handleInventoryMouseClick(menu().containerId, GunsmithCraftMenu.OUTPUT_SLOT, 0, ClickType.QUICK_MOVE, mc.player);
     }
 
     private static GunsmithCraftMenu menu() {

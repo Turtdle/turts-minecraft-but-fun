@@ -178,7 +178,9 @@ recipe: `tools/datagen/recipes.py`; lang name.
 
 ## Recipes
 
-**Guns and attachments are made only at the Gunsmith Table** (Craft tab). Each has a blueprint: the item seen
+**Guns, attachments and ammo are made only at the Gunsmith Table** (Craft tab). Every kind of ammo shares one
+blueprint: redstone (primer), any plant (`#turtsarmory:plants`, the powder) and copper (case and bullet) make 8
+rounds at once; no gunpowder. Each has a blueprint: the item seen
 from its right side, drawn on an 18 x 18 grid with one material per cell from its model
 (`tools/datagen/gunsmithing.py` -> `data/turtsarmory/gunsmithing/blueprints.json`, read from the jar by
 `gunsmith.GunsmithingRecipes` on both sides: guns by model id, attachments by id). What a part is made of goes by its

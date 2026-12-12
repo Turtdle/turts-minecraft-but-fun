@@ -254,8 +254,8 @@ public class GunsmithCraftScreen extends net.minecraft.client.gui.screens.invent
         if (f > 0) g.fill(x + 1, y + 1, x + 1 + (int) ((BAR_W - 2) * f), y + 7, complete ? 0xFF5BC45B : 0xFFB0B05B);
         String state;
         boolean waiting = !menu.output().isEmpty() && menu.progress() == 0;
-        if (waiting && complete && b.ticks() > 0) state = "Take the finished one first";
-        else if (waiting && !complete) state = "Done! Take it from the slot";
+        if (waiting && complete && b.ticks() > 0) state = "Take the last one out";
+        else if (waiting && !complete) state = "Done! Take it out";
         else if (!complete) state = missing(b) + " material" + (missing(b) == 1 ? "" : "s") + " missing";
         else if (b.ticks() == 0) state = "Ready";
         else state = String.format("Working %.1f / %d s", menu.progress() / 20f, b.ticks() / 20);
@@ -283,6 +283,12 @@ public class GunsmithCraftScreen extends net.minecraft.client.gui.screens.invent
         return items.length > 0 ? items[0] : ItemStack.EMPTY;
     }
 
+    /** A material's name: "Any plant" for a cell that takes any of several items, else its item's name. */
+    private Component name(char letter, Ingredient want) {
+        String label = GunsmithingRecipes.label(letter);
+        return label != null ? Component.literal(label) : shown(want).getHoverName();
+    }
+
     private int missing(Blueprint b) {
         int n = 0;
         for (int cell = 0; cell < Blueprint.CELLS; cell++) if (b.ingredient(cell) != null && menu.cell(cell).isEmpty()) n++;
@@ -308,9 +314,10 @@ public class GunsmithCraftScreen extends net.minecraft.client.gui.screens.invent
             Blueprint b = GunsmithingRecipes.get(r);
             List<Component> tip = new ArrayList<>();
             tip.add(b.resultStack().getHoverName());
-            tip.add(Component.literal(b.ticks() == 0 ? "Made at once" : "Takes " + b.ticks() / 20 + " s at the table").withStyle(ChatFormatting.GRAY));
+            String made = b.ticks() == 0 ? "Made at once" : "Takes " + b.ticks() / 20 + " s at the table";
+            tip.add(Component.literal(b.count() > 1 ? made + ", " + b.count() + " at a time" : made).withStyle(ChatFormatting.GRAY));
             for (Map.Entry<Character, Integer> e : b.counts().entrySet())
-                tip.add(Component.literal(e.getValue() + " x ").append(shown(b.key().get(e.getKey())).getHoverName()).withStyle(ChatFormatting.DARK_GRAY));
+                tip.add(Component.literal(e.getValue() + " x ").append(name(e.getKey(), b.key().get(e.getKey()))).withStyle(ChatFormatting.DARK_GRAY));
             tip.add(Component.literal("Click to lay out your materials").withStyle(ChatFormatting.YELLOW));
             g.renderComponentTooltip(font, tip, mx, my);
             return;
@@ -323,7 +330,7 @@ public class GunsmithCraftScreen extends net.minecraft.client.gui.screens.invent
             if (want == null) return;
             ItemStack have = menu.cell(cell);
             List<Component> tip = new ArrayList<>();
-            tip.add((have.isEmpty() ? shown(want) : have).getHoverName());
+            tip.add(have.isEmpty() ? name(b.letter(cell), want) : have.getHoverName());
             if (have.isEmpty()) tip.add(Component.literal("Missing").withStyle(ChatFormatting.RED));
             g.renderComponentTooltip(font, tip, mx, my);
             return;

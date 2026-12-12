@@ -6,6 +6,7 @@ finishes are mostly metal). Metal is steel: steel ingots for the barrel, receive
 nuggets for small parts. Hard plastic (grips, stocks, polymer frames and magazines) is polymer, rubber pads
 are leather, wood is planks, glass glass panes, brass copper. Thin parts (barrels, struts) keep one unbroken
 row of cells.
+Ammo of every kind is one shared blueprint: redstone, a plant and copper make 8 rounds (no gunpowder).
 Bigger guns take more: the drawing's length grows with the square root of the gun's real length, from 6
 cells for a compact pistol to the full 18 for the M2A1 (attachments the same, at least 3 cells).
 
@@ -46,7 +47,15 @@ KEY = {
     "P": "#minecraft:planks",
     "G": "minecraft:glass_pane",
     "C": "minecraft:copper_ingot",
+    "F": "#turtsarmory:plants",          # any plant (data/turtsarmory/tags/item/plants.json)
+    "R": "minecraft:redstone",
 }
+# how the table names a cell that takes any of several items
+LABELS = {"P": "Any planks", "F": "Any plant"}
+# Every kind of ammo is the same: a cartridge drawn primer to tip, redstone (primer), a plant (the powder), copper
+# (case and bullet), and it makes AMMO_COUNT rounds at once.
+AMMO_COUNT = 8
+AMMO_ROW = "RFC"
 # What a part is made of goes by its material's NAME, never its colour: tan, coyote and OD-green finishes are
 # mostly painted or anodised metal (a SCAR's upper, an M2010's chassis). Words -> letter, first match wins;
 # anything not named here is metal.
@@ -152,6 +161,14 @@ def attachment_blueprints() -> dict:
     return out
 
 
+def ammo_blueprint() -> list:
+    rows = [["."] * N for _ in range(N)]
+    x0 = (N - len(AMMO_ROW)) // 2
+    for i, ch in enumerate(AMMO_ROW):
+        rows[N // 2][x0 + i] = ch
+    return ["".join(r) for r in rows]
+
+
 def cost(rows) -> Counter:
     return Counter(ch for r in rows for ch in r if ch != ".")
 
@@ -187,7 +204,8 @@ def main(args):
             print("\n".join(rows))
         return
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    data = {"size": N, "key": KEY, "guns": guns, "attachments": atts}
+    data = {"size": N, "key": KEY, "labels": LABELS, "guns": guns, "attachments": atts,
+            "ammo": {"count": AMMO_COUNT, "rows": ammo_blueprint()}}
     OUT.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
     sheet({**guns, **atts}, SHEET)
     for gid, rows in {**guns, **atts}.items():

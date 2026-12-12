@@ -16,10 +16,11 @@ import net.minecraft.world.item.crafting.Ingredient;
  * @param id     the result's item id path ("m4", "red_dot"); stored in the table to remember its job
  * @param result the item made
  * @param ticks  working time once every cell is filled (0 = made at once)
+ * @param count  how many it makes at a time (ammo: 8)
  * @param cells  {@value #SIZE}x{@value #SIZE} letters, row by row ('.' = empty), keys of {@code key}
  * @param key    letter -> what goes in such a cell
  */
-public record Blueprint(String id, Supplier<? extends Item> result, int ticks, char[] cells, Map<Character, Ingredient> key) {
+public record Blueprint(String id, Supplier<? extends Item> result, int ticks, int count, char[] cells, Map<Character, Ingredient> key) {
     public static final int SIZE = 18, CELLS = SIZE * SIZE;
 
     /** What goes in cell {@code index} (row-major), or null for an empty cell. */
@@ -32,7 +33,7 @@ public record Blueprint(String id, Supplier<? extends Item> result, int ticks, c
     }
 
     public ItemStack resultStack() {
-        return new ItemStack(result.get());
+        return new ItemStack(result.get(), count);
     }
 
     /** How many cells of each letter, in the order the key lists them (the materials list). */

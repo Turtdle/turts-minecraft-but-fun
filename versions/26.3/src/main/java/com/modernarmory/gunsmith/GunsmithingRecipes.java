@@ -25,8 +25,9 @@ import net.minecraft.world.item.crafting.Ingredient;
 
 /**
  * Everything the Gunsmith Table makes, in the order its list shows them: every catalog gun (Guns.all, its
- * model's blueprint), then every attachment. Guns and attachments are made only here; ammo, grenades,
- * armour and drones stay ordinary crafting recipes.
+ * model's blueprint), then every attachment, then every kind of ammo (one shared blueprint: redstone, any
+ * plant and copper make 8 rounds; tracers follow their ball round). Guns, attachments and ammo are made only
+ * here; grenades, armour and drones stay ordinary crafting recipes.
  *
  * <p>The blueprints come from data/turtsarmory/gunsmithing/blueprints.json inside the mod jar (written by
  * tools/datagen/gunsmithing.py). Client and server read the same file, so a recipe's place in this list is
@@ -37,6 +38,7 @@ public final class GunsmithingRecipes {
     public static final int GUN_TICKS = 15 * 20;
     private static final String FILE = "/data/turtsarmory/gunsmithing/blueprints.json";
     private static List<Blueprint> all;
+    private static Map<Character, String> labels = Map.of();
 
     /** The list (built on first use, after the items exist). */
     public static synchronized List<Blueprint> all() {
@@ -56,7 +58,13 @@ public final class GunsmithingRecipes {
         return -1;
     }
 
-    /** The number of guns at the head of the list (the rest are attachments). */
+    /** What a cell of {@code letter} is called when it takes any of several items ("Any plant"), or null. */
+    public static String label(char letter) {
+        all();
+        return labels.get(letter);
+    }
+
+    /** The number of guns at the head of the list (the rest are attachments and ammo). */
     public static int gunCount() {
         int n = 0;
         for (Blueprint b : all()) if (b.ticks() > 0) n++;
@@ -72,17 +80,28 @@ public final class GunsmithingRecipes {
         }
         Map<Character, Ingredient> key = new LinkedHashMap<>();
         for (var e : json.getAsJsonObject("key").entrySet()) key.put(e.getKey().charAt(0), ingredient(e.getValue().getAsString()));
+        Map<Character, String> names = new LinkedHashMap<>();
+        for (var e : json.getAsJsonObject("labels").entrySet()) names.put(e.getKey().charAt(0), e.getValue().getAsString());
+        labels = names;
         JsonObject guns = json.getAsJsonObject("guns"), atts = json.getAsJsonObject("attachments");
         List<Blueprint> out = new ArrayList<>();
         for (GunDefinition def : Guns.all()) {
             JsonArray rows = guns.has(def.modelId()) ? guns.getAsJsonArray(def.modelId()) : null;
             if (rows == null) ModernArmory.LOGGER.warn("Gunsmith Table: no blueprint for gun {} (model {})", def.id(), def.modelId());
-            else out.add(new Blueprint(def.id(), () -> ModItems.gun(def), GUN_TICKS, cells(rows), key));
+            else out.add(new Blueprint(def.id(), () -> ModItems.gun(def), GUN_TICKS, 1, cells(rows), key));
         }
         for (var e : ModItems.ATTACHMENTS.entrySet()) {
             JsonArray rows = atts.has(e.getKey()) ? atts.getAsJsonArray(e.getKey()) : null;
             if (rows == null) ModernArmory.LOGGER.warn("Gunsmith Table: no blueprint for attachment {}", e.getKey());
-            else out.add(new Blueprint(e.getKey(), e.getValue(), 0, cells(rows), key));
+            else out.add(new Blueprint(e.getKey(), e.getValue(), 0, 1, cells(rows), key));
+        }
+        JsonObject ammo = json.getAsJsonObject("ammo");
+        int count = ammo.get("count").getAsInt();
+        char[] round = cells(ammo.getAsJsonArray("rows"));
+        for (var e : ModItems.ammo().entrySet()) {
+            out.add(new Blueprint(e.getValue().getId().getPath(), e.getValue(), 0, count, round, key));
+            var tracer = ModItems.tracerAmmo().get(e.getKey());
+            if (tracer != null) out.add(new Blueprint(tracer.getId().getPath(), tracer, 0, count, round, key));
         }
         return out;
     }

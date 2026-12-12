@@ -1,9 +1,11 @@
 """
 Gunsmith Table blueprints: what each gun and attachment takes to make, laid out on the table's 18 x 18
 grid. A blueprint is the item seen from its right side (muzzle to the right), drawn with one material per
-cell from its model (tools/modelgen). A gun's metal is steel: steel ingots for the barrel, receiver, slide
-and bolt, steel nuggets for small parts; polymer and rubber are leather, wood is planks, glass glass panes,
-brass copper.
+cell from its model (tools/modelgen), by what each material is called (never its colour: tan and green
+finishes are mostly metal). Metal is steel: steel ingots for the barrel, receiver, slide and bolt, steel
+nuggets for small parts. Hard plastic (grips, stocks, polymer frames and magazines) is polymer, rubber pads
+are leather, wood is planks, glass glass panes, brass copper. Thin parts (barrels, struts) keep one unbroken
+row of cells.
 Bigger guns take more: the drawing's length grows with the square root of the gun's real length, from 6
 cells for a compact pistol to the full 18 for the M2A1 (attachments the same, at least 3 cells).
 
@@ -40,35 +42,44 @@ KEY = {
     "S": "turtsarmory:steel_ingot",
     "s": "turtsarmory:steel_nugget",
     "L": "minecraft:leather",
+    "Y": "turtsarmory:polymer",         # hard plastic
     "P": "#minecraft:planks",
     "G": "minecraft:glass_pane",
     "C": "minecraft:copper_ingot",
 }
-# words in a material's name -> letter (first match wins); grey metal not named here goes by its bone
+# What a part is made of goes by its material's NAME, never its colour: tan, coyote and OD-green finishes are
+# mostly painted or anodised metal (a SCAR's upper, an M2010's chassis). Words -> letter, first match wins;
+# anything not named here is metal.
 BY_NAME = [
     (("wood", "walnut"), "P"),
-    (("glass", "lens", "smoke"), "G"),
+    (("rubber", "pad", "cheek_pad", "canvas", "pouch", "sling", "strap"), "L"),     # soft goods
+    (("poly", "furniture", "grip_mat", "grip_black", "stock_mat", "fiberglass", "drum", "smoke", "mag_fde",
+      "mag_tan", "sg_mag", "hs_", "spas_shield"), "Y"),                               # hard plastic / composite
+    (("glass", "lens"), "G"),
     (("brass", "copper", "round", "shell"), "C"),
-    (("barrel", "bore", "flute"), "S"),
-    (("rubber", "poly", "furniture", "stock", "grip", "fde", "coyote", "green", "tan", "canvas", "pouch", "web",
-      "fiberglass", "cheek", "pad", "drum", "skeleton", "spas_shield"), "L"),
+    (("mark", "red", "white", "orange"), "s"),       # paint marks and dots: a speck of the part they're on
 ]
+# per gun: materials whose name doesn't say what they are (pistol frames, a few coloured stocks)
+OVERRIDES = {
+    "glock17": {"p_frame": "Y"}, "glock19": {"p_frame": "Y"}, "m17": {"p_frame": "Y"}, "usp": {"p_frame": "Y"},
+    "mk17": {"lower": "Y"}, "mk20": {"lower": "Y"},                    # SCAR: polymer lower under an alloy upper
+    "awm": {"aw_green": "Y", "aw_green_dark": "Y"},                     # AI stock sides
+    "aug": {"aug_green": "Y", "aug_green_dark": "Y"},                   # the AUG's whole stock is polymer
+}
 # bones whose metal is structural (steel ingots); other metal is small parts (steel nuggets)
 STRUCTURAL = ("receiver", "upper", "lower", "frame", "slide", "bolt", "action", "cylinder", "chassis", "handguard",
-              "stock", "op_rod", "pump", "feed_cover", "body", "tube", "housing", "shroud")
+              "stock", "op_rod", "pump", "feed_cover", "body", "tube", "housing", "shroud", "grip")
 
 
-def letter(model, material: str, bone: str) -> str:
+def letter(model, material: str, bone: str, gun: str = "") -> str:
     name = material.lower()
-    if bone.startswith(("barrel", "muzzle")) and "rubber" not in name:
-        return "S"
+    if material in OVERRIDES.get(gun, {}):
+        return OVERRIDES[gun][material]
     for words, ch in BY_NAME:
-        if any(w in name for w in words):
+        if any(w in name for w in words) and not (ch == "G" and "fiberglass" in name):
             return ch
-    rgb = model.materials.get(material, ((128, 128, 128),))[0]
-    r, g, b = rgb
-    if max(rgb) - min(rgb) > 40:            # a coloured finish: polymer furniture
-        return "L"
+    if bone.startswith(("barrel", "muzzle")):
+        return "S"
     return "S" if bone.startswith(STRUCTURAL) else "s"
 
 
@@ -90,7 +101,7 @@ def side_view(model, hidden=()) -> list:
     return faces
 
 
-def blueprint(model, hidden=(), min_cells=MIN_GUN) -> list:
+def blueprint(model, hidden=(), min_cells=MIN_GUN, gun: str = "") -> list:
     faces = side_view(model, hidden)
     xs = [p[0] for f in faces for p in f[3]]
     ys = [p[1] for f in faces for p in f[3]]
@@ -104,13 +115,20 @@ def blueprint(model, hidden=(), min_cells=MIN_GUN) -> list:
         sx = [ox + x * k for x, _ in q]
         sy = [oy - y * k for _, y in q]
         x0, x1, y0, y1 = min(sx), max(sx), min(sy), max(sy)
+        # a part thinner than a cell but at least a cell long (a barrel, a stock strut) takes the whole row /
+        # column its middle runs along, so it stays one unbroken line; specks smaller than a cell both ways don't
+        if y1 - y0 < 1 <= x1 - x0:
+            y0 = math.floor((y0 + y1) / 2)
+            y1 = y0 + 1
+        elif x1 - x0 < 1 <= y1 - y0:
+            x0 = math.floor((x0 + x1) / 2)
+            x1 = x0 + 1
         for gy in range(max(0, math.floor(y0)), min(N, math.ceil(y1))):
             for gx in range(max(0, math.floor(x0)), min(N, math.ceil(x1))):
-                # the share of the cell this face covers: thin parts (a barrel narrower than a cell) still
-                # count, specks don't
+                # the share of the cell this face covers
                 cover = max(0.0, min(x1, gx + 1) - max(x0, gx)) * max(0.0, min(y1, gy + 1) - max(y0, gy))
                 if cover >= COVER:
-                    grid[gy][gx] = letter(model, mat, bone)
+                    grid[gy][gx] = letter(model, mat, bone, gun)
     return ["".join(r) for r in grid]
 
 
@@ -121,7 +139,7 @@ def gun_blueprints() -> dict:
         if f.stem.startswith(("drone", "grenade", "laser")):
             continue
         m = build.load(f)
-        out[f.stem] = blueprint(m, item_icons.hidden_bones(m, defaults.get(f.stem, {})))
+        out[f.stem] = blueprint(m, item_icons.hidden_bones(m, defaults.get(f.stem, {})), gun=f.stem)
     return out
 
 
@@ -140,7 +158,7 @@ def cost(rows) -> Counter:
 
 def sheet(blueprints: dict, path: Path, cell: int = 6) -> None:
     from PIL import Image, ImageDraw
-    colours = {"S": (120, 132, 150), "s": (175, 185, 200), "L": (130, 78, 44),
+    colours = {"S": (120, 132, 150), "s": (175, 185, 200), "L": (130, 78, 44), "Y": (40, 40, 44),
                "P": (170, 125, 70), "G": (150, 210, 230), "C": (205, 115, 70)}
     per_row = 8
     tile = N * cell + 8

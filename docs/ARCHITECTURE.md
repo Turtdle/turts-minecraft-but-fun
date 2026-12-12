@@ -181,9 +181,12 @@ recipe: `tools/datagen/recipes.py`; lang name.
 **Guns and attachments are made only at the Gunsmith Table** (Craft tab). Each has a blueprint: the item seen
 from its right side, drawn on an 18 x 18 grid with one material per cell from its model
 (`tools/datagen/gunsmithing.py` -> `data/turtsarmory/gunsmithing/blueprints.json`, read from the jar by
-`gunsmith.GunsmithingRecipes` on both sides: guns by model id, attachments by id). Metal is steel (ingots for the
-barrel, receiver, slide and bolt, steel nuggets for small parts), polymer leather, wood planks, glass glass panes,
-brass copper; a bigger gun gets a longer drawing (square root of its length). Picking a blueprint lays out the
+`gunsmith.GunsmithingRecipes` on both sides: guns by model id, attachments by id). What a part is made of goes by its
+material's name, never its colour (tan and green finishes are mostly metal; OVERRIDES covers names that don't say,
+like polymer pistol frames): metal is steel (ingots for the barrel, receiver, slide and bolt, steel nuggets for
+small parts), hard plastic is polymer (coal + sand -> 4), rubber pads leather, wood planks, glass glass panes,
+brass copper. Parts thinner than a cell keep one unbroken row; a bigger gun gets a longer drawing (square root of
+its length). Picking a blueprint lays out the
 player's materials on the table's grid (`GunsmithTableBlockEntity.select`); a full grid takes 15 s of work for a
 gun (only while someone has the tab open; the materials and progress stay in the table) and is instant for an
 attachment. The menu's buttons (clickMenuButton) pick a blueprint by index, clear the grid and switch tabs, so

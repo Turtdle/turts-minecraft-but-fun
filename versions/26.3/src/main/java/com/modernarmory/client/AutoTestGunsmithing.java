@@ -48,7 +48,7 @@ final class AutoTestGunsmithing {
             results.clear();
             cmd("gamemode survival"); cmd("clear @s"); cmd("time set noon"); cmd("tp @s 0.5 -60 0.5 180 30");
             cmd("setblock 0 -60 -2 turtsarmory:gunsmith_table");
-            for (String i : new String[] {"turtsarmory:steel_ingot", "turtsarmory:steel_nugget",
+            for (String i : new String[] {"turtsarmory:steel_ingot", "turtsarmory:steel_nugget", "turtsarmory:polymer",
                     "minecraft:leather", "minecraft:oak_planks", "minecraft:glass_pane", "minecraft:copper_ingot"})
                 cmd("give @s " + i + " 64");
         });

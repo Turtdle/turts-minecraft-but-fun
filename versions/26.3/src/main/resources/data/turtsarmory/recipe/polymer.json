@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "#minecraft:coals",
+    "minecraft:sand"
+  ],
+  "result": {
+    "id": "turtsarmory:polymer",
+    "count": 4
+  }
+}

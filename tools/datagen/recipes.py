@@ -43,6 +43,9 @@ RECIPES = {
     # ---- steel: an ingot is 9 nuggets (ingots come from the blast furnace, steel_ingot.json) ----
     "steel_nugget": shapeless(["turtsarmory:steel_ingot"], 9),
     "steel_ingot_from_nuggets": shaped(["NNN", "NNN", "NNN"], {"N": "turtsarmory:steel_nugget"}),
+    # ---- polymer: glass-filled plastic for grips, stocks, frames and mags (coal or charcoal = the carbon,
+    # sand = the glass fibre) -------------------------------------------------------------------------------
+    "polymer": shapeless(["#minecraft:coals", MC + "sand"], 4),
 
     # ---- ammunition (copper = brass case, gunpowder = charge, nuggets = steel / lead) ----------
     "ammo_9x19": shapeless([C, G], 16),

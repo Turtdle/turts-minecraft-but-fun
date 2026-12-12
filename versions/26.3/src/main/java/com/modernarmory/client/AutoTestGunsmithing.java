@@ -38,7 +38,7 @@ import net.minecraft.world.item.crafting.Ingredient;
  * </ul>
  */
 final class AutoTestGunsmithing {
-    static final int LENGTH = 440;
+    static final int LENGTH = 440; // the big-stack checks run inside it, right after the ammo
     private static final BlockPos TABLE = new BlockPos(0, -60, -2);
     private static final List<String> results = new ArrayList<>();
     private static int progressAtClose = -1, progressAfterWait = -1;
@@ -100,7 +100,11 @@ final class AutoTestGunsmithing {
             ItemStack out = menu() == null ? ItemStack.EMPTY : menu().output();
             check("a seed, redstone and copper make 8 rounds of 5.56", out.getItem() == item("ammo_556") && out.getCount() == 8, out.toString());
             shot("gunsmith_ammo");
+            takeOutput();                                       // the 8 rounds into the inventory...
+            cmd("give @s turtsarmory:ammo_556 991");           // ... + 991 = 999: one full stack
+            cmd("setblock 2 -60 -2 minecraft:chest");
         });
+        at(t0 + 407, () -> onServer(AutoTestGunsmithing::checkBigStacks));
         at(t0 + 408, () -> press(GunsmithCraftMenu.BUTTON_ATTACHMENTS));
         at(t0 + 414, () -> {
             check("the Attachments tab opens", AutoTest.mc().player.containerMenu instanceof GunsmithMenu, "");
@@ -141,6 +145,23 @@ final class AutoTestGunsmithing {
     private static void takeOutput() {
         var mc = AutoTest.mc();
         mc.gameMode.handleContainerInput(menu().containerId, GunsmithCraftMenu.OUTPUT_SLOT, 0, ContainerInput.QUICK_MOVE, mc.player);
+    }
+
+    /** Ammo stacks to 999: in one inventory slot, in a chest slot, and through saving (ItemStack.CODEC). */
+    private static void checkBigStacks(ServerPlayer sp) {
+        var ammo = item("ammo_556");
+        int biggest = 0;
+        for (ItemStack st : sp.getInventory().getNonEquipmentItems()) if (st.getItem() == ammo) biggest = Math.max(biggest, st.getCount());
+        check("ammo stacks to 999 in one inventory slot", biggest == 999, "biggest stack " + biggest);
+        var chest = (net.minecraft.world.Container) sp.level().getBlockEntity(new BlockPos(2, -60, -2));
+        ItemStack big = new ItemStack(ammo, 999);
+        check("a chest slot holds 999", chest != null && chest.getMaxStackSize(big) == 999, chest == null ? "no chest" : "" + chest.getMaxStackSize(big));
+        var ops = sp.level().registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
+        var saved = ItemStack.CODEC.encodeStart(ops, big).result();
+        int back = saved.flatMap(t -> ItemStack.CODEC.parse(ops, t).result()).map(ItemStack::getCount).orElse(-1);
+        check("a stack of 999 survives saving", back == 999, "saved and loaded: " + back);
+        check("other items still stop at 64", new ItemStack(net.minecraft.world.item.Items.DIRT, 1).getMaxStackSize() == 64
+                && sp.getInventory().getMaxStackSize(new ItemStack(net.minecraft.world.item.Items.DIRT)) == 64, "");
     }
 
     private static GunsmithCraftMenu menu() {

@@ -40,9 +40,9 @@ public final class ModItems {
     // 26.x: registerItem creates the Item.Properties with the item id already set.
     static {
         for (Cartridge c : Cartridges.all()) {
-            AMMO.put(c.id(), ITEMS.registerItem(c.ammoItemId(), p -> new AmmoItem(c, p), p -> p.stacksTo(64)));
+            AMMO.put(c.id(), ITEMS.registerItem(c.ammoItemId(), p -> new AmmoItem(c, p), p -> p.stacksTo(com.modernarmory.item.BigStacks.MAX)));
             if (c.hasTracer()) TRACER_AMMO.put(c.id(), ITEMS.registerItem(c.tracer().ammoItemId(),
-                    p -> new AmmoItem(c, true, p), p -> p.stacksTo(64)));
+                    p -> new AmmoItem(c, true, p), p -> p.stacksTo(com.modernarmory.item.BigStacks.MAX)));
         }
         for (GunDefinition g : Guns.all()) {
             GUNS.put(g.id(), ITEMS.registerItem(g.id(), p -> new GunItem(g, p), p -> p.stacksTo(1)));

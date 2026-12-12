@@ -39,9 +39,9 @@ public final class ModItems {
 
     static {
         for (Cartridge c : Cartridges.all()) {
-            AMMO.put(c.id(), ITEMS.register(c.ammoItemId(), () -> new AmmoItem(c, new Item.Properties().stacksTo(64))));
+            AMMO.put(c.id(), ITEMS.register(c.ammoItemId(), () -> new AmmoItem(c, new Item.Properties().stacksTo(com.modernarmory.item.BigStacks.MAX))));
             if (c.hasTracer()) TRACER_AMMO.put(c.id(), ITEMS.register(c.tracer().ammoItemId(),
-                    () -> new AmmoItem(c, true, new Item.Properties().stacksTo(64))));
+                    () -> new AmmoItem(c, true, new Item.Properties().stacksTo(com.modernarmory.item.BigStacks.MAX))));
         }
         for (GunDefinition g : Guns.all()) {
             GUNS.put(g.id(), ITEMS.register(g.id(), () -> new GunItem(g, new Item.Properties().stacksTo(1))));

@@ -11,14 +11,14 @@
 # --whitelist    players allowed to join (comma separated); more later with: mc-cmd "whitelist add Name"
 #
 # What you get:
-#   /opt/minecraft/server           NeoForge server, mods/ with Modern Armory + GeckoLib from the latest GitHub release
+#   /opt/minecraft/server           NeoForge server, mods/ with Armory + Minecraft But Fun + GeckoLib from the latest GitHub release
 #   minecraft.service               starts on boot, restarts after a crash; online mode + whitelist on
 #   mc-cmd "<command>"              runs a console command (RCON, localhost only), e.g. mc-cmd "op Alice"
 #   modern-armory-backup.timer      world backup every day at 04:00 to /opt/minecraft/backups (last 7 kept)
 #   firewall                        only SSH and the Minecraft port (25565/tcp) open
 set -euo pipefail
 
-REPO="Turtdle/modern-armory"
+REPO="Turtdle/turts-minecraft-but-fun"
 BASE=/opt/minecraft
 DIR=$BASE/server
 MC="1.21.1"; RAM=""; WHITELIST=""; MOTD="Modern Armory"; EULA=0; UPDATE=0
@@ -93,7 +93,7 @@ fi
 [ "$UPDATE" = 1 ] && { say "Stopping the server"; systemctl stop minecraft || true; }
 mkdir -p $DIR/mods
 say "Installing mods"
-find $DIR/mods -maxdepth 1 \( -name 'modernarmory*.jar' -o -name 'geckolib*.jar' \) -delete
+find $DIR/mods -maxdepth 1 \( -name 'modernarmory*.jar' -o -name 'turtsfun-*.jar' -o -name 'geckolib*.jar' \) -delete
 tail -n +2 <<< "$PLAN" | while read -r NAME URL; do
   curl -fsSL -o "$DIR/mods/$NAME" "$URL"
   echo "    $NAME"

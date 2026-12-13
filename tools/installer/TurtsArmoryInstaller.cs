@@ -5,12 +5,12 @@
 //  1. Finds Minecraft Java Edition (%APPDATA%\.minecraft with the launcher's launcher_profiles.json). If it isn't
 //     there, it says so and changes nothing.
 //  2. Reads install.json from the latest release of the mod's GitHub repository: per Minecraft version, the NeoForge
-//     version and the jars to put in the mods folder (the mod itself and GeckoLib). So a new mod version needs a new
-//     release, not a new installer.
+//     version and the jars to put in the mods folder (Turt's Armory, Turt's Minecraft But Fun and GeckoLib). So a new
+//     mod version needs a new release, not a new installer.
 //  3. Installs NeoForge for that Minecraft version (unless it already is), running NeoForge's own installer with the
 //     Java runtime the Minecraft Launcher brings along.
-//  4. Puts the mod and GeckoLib into their own game folder (.minecraft\instances\modern-armory-<version>\mods),
-//     replacing older copies there and leaving any other mods alone.
+//  4. Puts the mods and GeckoLib into their own game folder (.minecraft\instances\modern-armory-<version>\mods),
+//     replacing older copies there (OwnedPrefixes) and leaving any other mods alone.
 //  5. Adds a "Turt's Armory (<version>)" profile to the Minecraft Launcher (keeping a backup of the profiles file).
 //
 // Options (mostly for testing): --version <mc>  --minecraft-dir <dir>  --release-dir <local folder with install.json
@@ -30,7 +30,7 @@ using System.Threading;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
-[assembly: System.Reflection.AssemblyTitle("Turt's Armory Installer")]
+[assembly: System.Reflection.AssemblyTitle("Turt's Armory + Minecraft But Fun Installer")]
 [assembly: System.Reflection.AssemblyProduct("Turt's Armory")]
 [assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
 
@@ -53,10 +53,12 @@ namespace ModernArmory.Installer
     static class Program
     {
         /// <summary>The GitHub repository the mod is released from ("owner/name").</summary>
-        internal const string Repo = "Turtdle/modern-armory";
+        internal const string Repo = "Turtdle/turts-minecraft-but-fun";
         internal const string NeoForgeMaven = "https://maven.neoforged.net/releases/net/neoforged/neoforge/";
         /// <summary>Jar name prefixes the installer owns in its mods folder: older copies of these are replaced.</summary>
-        internal static readonly string[] OwnedPrefixes = { "modernarmory", "geckolib" };
+        // jar names of the mods this installer manages: older versions of these are removed (modernarmory = Turt's Armory,
+        // turtsfun = Turt's Minecraft But Fun)
+        internal static readonly string[] OwnedPrefixes = { "modernarmory", "turtsfun", "geckolib" };
 
         [STAThread]
         static int Main(string[] args)
@@ -142,7 +144,12 @@ namespace ModernArmory.Installer
             {
                 var d = (Dictionary<string, object>)t;
                 var target = new Target { Minecraft = (string)d["minecraft"], NeoForge = (string)d["neoforge"] };
-                foreach (var m in (object[])d["mods"]) target.Mods.Add((string)m);
+                foreach (string name in (object[])d["mods"])
+                {
+                    if (name != Path.GetFileName(name) || !name.EndsWith(".jar", StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidDataException("Invalid jar name in install.json.");
+                    target.Mods.Add(name);
+                }
                 list.Add(target);
             }
             return list;
@@ -163,7 +170,7 @@ namespace ModernArmory.Installer
                 var asset = (Dictionary<string, object>)a;
                 if ((string)asset["name"] == fileName) return (string)asset["browser_download_url"];
             }
-            throw new Exception(fileName + " is missing from the latest Turt's Armory release");
+            throw new Exception(fileName + " is missing from the latest Minecraft But Fun release");
         }
 
         // ---- the install ----------------------------------------------------------------------------------
@@ -178,28 +185,51 @@ namespace ModernArmory.Installer
             var targets = Targets();
             var target = minecraftVersion == null ? targets[0] : targets.FirstOrDefault(t => t.Minecraft == minecraftVersion);
             if (target == null) throw new Exception("No Turt's Armory release for Minecraft " + minecraftVersion);
-            log("Installing Turt's Armory for " + target.Label);
+            log("Installing Turt's Armory and Turt's Minecraft But Fun for " + target.Label);
 
             if (!opts.SkipNeoForge) InstallNeoForge(target);
 
             string gameDir = Path.Combine(opts.MinecraftDir, "instances", target.ProfileKey);
             string mods = Path.Combine(gameDir, "mods");
             Directory.CreateDirectory(mods);
-            foreach (var old in Directory.GetFiles(mods, "*.jar"))
+            // Finish downloading the entire set before touching the existing installation.
+            string staging = Path.Combine(gameDir, ".install-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(staging);
+            try
             {
-                string name = Path.GetFileName(old).ToLowerInvariant();
-                if (Program.OwnedPrefixes.Any(p => name.StartsWith(p)) && !target.Mods.Contains(Path.GetFileName(old)))
+                foreach (var jar in target.Mods)
                 {
+                    string dest = Path.Combine(staging, jar);
+                    if (opts.ReleaseDir != null) File.Copy(Path.Combine(opts.ReleaseDir, jar), dest);
+                    else DownloadFile(AssetUrl(jar), dest);
+                }
+
+                var managed = Directory.GetFiles(mods, "*.jar").Where(path => Program.OwnedPrefixes.Any(prefix =>
+                    Path.GetFileName(path).StartsWith(prefix + "-", StringComparison.OrdinalIgnoreCase))).ToList();
+                foreach (var old in managed)
+                {
+                    try { using (File.Open(old, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { } }
+                    catch (IOException e) { throw new IOException("Close Minecraft " + target.Minecraft + " before updating.", e); }
+                }
+                foreach (var jar in target.Mods)
+                {
+                    string dest = Path.Combine(mods, jar);
+                    string source = Path.Combine(staging, jar);
+                    if (File.Exists(dest)) File.Replace(source, dest, null);
+                    else File.Move(source, dest);
+                    log("Added " + jar);
+                }
+                foreach (var old in managed)
+                {
+                    if (target.Mods.Contains(Path.GetFileName(old), StringComparer.OrdinalIgnoreCase)) continue;
                     File.Delete(old);
                     log("Removed old " + Path.GetFileName(old));
                 }
             }
-            foreach (var jar in target.Mods)
+            finally
             {
-                string dest = Path.Combine(mods, jar);
-                if (opts.ReleaseDir != null) File.Copy(Path.Combine(opts.ReleaseDir, jar), dest, true);
-                else DownloadFile(AssetUrl(jar), dest);
-                log("Added " + jar);
+                foreach (var file in Directory.GetFiles(staging)) File.Delete(file);
+                Directory.Delete(staging);
             }
 
             AddProfile(target, gameDir);
@@ -351,7 +381,7 @@ namespace ModernArmory.Installer
         public MainForm(Options opts)
         {
             this.opts = opts;
-            Text = "Turt's Armory Installer";
+            Text = "Turt's Armory + Minecraft But Fun Installer";
             Width = 620;
             Height = 420;
             StartPosition = FormStartPosition.CenterScreen;
@@ -386,7 +416,7 @@ namespace ModernArmory.Installer
                 return;
             }
             Log("Found Minecraft in " + opts.MinecraftDir);
-            Log("Getting the latest Turt's Armory release...");
+            Log("Getting the latest Minecraft But Fun release...");
             new Thread(() =>
             {
                 try
@@ -422,7 +452,7 @@ namespace ModernArmory.Installer
                 {
                     new Installer(opts, Log).Run(target.Minecraft);
                     BeginInvoke(new Action(() => MessageBox.Show(this,
-                        "Turt's Armory is installed.\n\nOpen the Minecraft Launcher, pick \"" + target.ProfileName + "\" and press Play.",
+                        "Turt's Armory and Turt's Minecraft But Fun are installed.\n\nOpen the Minecraft Launcher, pick \"" + target.ProfileName + "\" and press Play.",
                         "Turt's Armory", MessageBoxButtons.OK, MessageBoxIcon.Information)));
                 }
                 catch (Exception e)

@@ -8,8 +8,8 @@ before buying, as several sources disagreed.
 
 - **Version:** Minecraft **1.21.1** with **NeoForge 21.1.267**. Hosts support 1.21.1 far better than 26.3, and both
   builds of the mod play the same.
-- **Mods folder:** `modernarmory-1.21.1-<version>.jar` and `geckolib-neoforge-1.21.1-4.9.3.jar` from the
-  [latest release](https://github.com/Turtdle/modern-armory/releases/latest). Every player needs the same two jars,
+- **Mods folder:** `modernarmory-1.21.1-<version>.jar`, `turtsfun-1.21.1-<version>.jar` and `geckolib-neoforge-1.21.1-4.9.3.jar` from the
+  [latest release](https://github.com/Turtdle/turts-minecraft-but-fun/releases/latest). Every player needs the same three jars,
   which the installer sets up.
 - **Memory:** 6 GB is comfortable for 10–15 players; 4 GB is the minimum. A fast CPU core matters more than many cores.
 - **The host must let you upload your own mod jars.** Modern Armory isn't on CurseForge or Modrinth, so a host that

@@ -1,0 +1,22 @@
+{
+  "targets": [
+    {
+      "minecraft": "1.21.1",
+      "neoforge": "21.1.267",
+      "mods": [
+        "modernarmory-1.21.1-1.3.3.jar",
+        "geckolib-neoforge-1.21.1-4.9.3.jar",
+        "turtsfun-1.21.1-0.1.0.jar"
+      ]
+    },
+    {
+      "minecraft": "26.3",
+      "neoforge": "26.3.0.113",
+      "mods": [
+        "modernarmory-26.3-1.3.3.jar",
+        "geckolib-neoforge-26.3-5.5.7.jar",
+        "turtsfun-26.3-0.1.0.jar"
+      ]
+    }
+  ]
+}

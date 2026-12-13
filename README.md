@@ -6,26 +6,29 @@ sniper rifles, shotguns, machine guns) with real ballistics, attachments and a g
 grenades (frag, flash, smoke, tear gas, thermite), drones, a laser turret and four tiers of body armour.
 Mod id `turtsarmory` (`modernarmory` before 1.2.0; old worlds still load), package `com.modernarmory`. Works in singleplayer and on servers.
 
+The installer includes **Turt's Minecraft But Fun** alongside Turt's Armory. It adds bosses, combat rolls,
+new equipment and the Starlight dimension. Back up existing worlds before updating.
+
 Playing it
 ----------
 
 **Easiest: the installer.** Download `TurtsArmoryInstaller.exe` from the
-[latest release](https://github.com/Turtdle/modern-armory/releases/latest) and run it. It needs Minecraft Java
+[latest release](https://github.com/Turtdle/turts-minecraft-but-fun/releases/latest) and run it. It needs Minecraft Java
 Edition installed and opened once (if it isn't, the installer says so and changes nothing). Pick a game version and
-press Install: it installs NeoForge, Turt's Armory and GeckoLib into their own folder
+press Install. It puts NeoForge, Turt's Armory, Turt's Minecraft But Fun and GeckoLib in a dedicated instance
 (`.minecraft\instances\modern-armory-<version>`) and adds a **Turt's Armory** profile to the Minecraft Launcher, so
-your normal game is left alone. Close the Minecraft Launcher before installing. Windows may warn about an unknown
+your normal game is left alone. Close Minecraft and its launcher before installing. Windows may warn about an unknown
 publisher (the exe isn't code-signed): click *More info*, then *Run anyway*. Run it again later to update.
 
 **By hand:** install [NeoForge](https://neoforged.net/) for your game version, then put the release's
-`modernarmory-<mc>-<version>.jar` and the matching `geckolib-neoforge-<mc>-*.jar` into your `mods` folder.
+`modernarmory-<mc>-<version>.jar`, `turtsfun-<mc>-<version>.jar` and the matching `geckolib-neoforge-<mc>-*.jar` into your `mods` folder.
 
 | Minecraft | NeoForge | GeckoLib |
 |-----------|----------|----------|
 | 1.21.1 | 21.1.267 | 4.9.3 |
 | 26.3 | 26.3.0.113 | 5.5.7 |
 
-**A server:** install the NeoForge *server* for the version (NeoForge installer, *Install server*), put the same two
+**A server:** install the NeoForge *server* for the version (NeoForge installer, *Install server*), put the same three
 jars into the server's `mods` folder, and every player needs them too (the installer does that). See
 [docs/SERVER_HOSTING.md](docs/SERVER_HOSTING.md) for hosting options.
 

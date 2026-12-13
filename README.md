@@ -7,7 +7,12 @@ grenades (frag, flash, smoke, tear gas, thermite), drones, a laser turret and fo
 Mod id `turtsarmory` (`modernarmory` before 1.2.0; old worlds still load), package `com.modernarmory`. Works in singleplayer and on servers.
 
 The installer includes **Turt's Minecraft But Fun** alongside Turt's Armory. It adds bosses, combat rolls,
-new equipment and the Starlight dimension. Back up existing worlds before updating.
+new equipment and the Starlight dimension. Back up existing worlds before updating. Everyone on a server should install the same release,
+even if the jar filenames are unchanged.
+
+**Starlight rematches can erase builds.** Place a beacon last on a 3×3 base of Blocks of Starlight
+at a defeated boss’s site to start a rematch. The Last Witness, Crystal Golem and Umbral arenas rebuild around the boss
+and clear player blocks except the activating base. Keep builds outside these arenas.
 
 Playing it
 ----------
@@ -44,6 +49,7 @@ Developing
 | `src/main/resources/` | **Shared resources** (lang, GeckoLib geo models, textures, animations, item models, sounds, damage types, tags). The 26.3 build adds this folder as a resources source dir, so assets generated or tuned once work in both versions. |
 | `versions/26.3/src/main/resources/` | Files that must differ in 26.x: recipes (26.x ingredient format). An `assets/<ns>/items/<item>.json` here overrides the generated item definition. |
 | `versions/26.3/src/main/lang-overlay/` | 26.3-only lang keys, merged into the shared lang files (e.g. the key-binding category). |
+| `tools/recipe_unlocks.py` | Run `python tools/recipe_unlocks.py` after changing recipes to regenerate recipe book advancements for both versions. |
 | `tools/modelgen/` | Python generator for the gun models (geo JSON, texture, placeholder animation, item display model). |
 
 What the 26.3 build does with the shared root resources (task `prepareSharedAssets` in `versions/26.3/build.gradle`,

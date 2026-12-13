@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_steel_ingot": {
+      "conditions": {
+        "items": [
+          {
+            "items": "turtsarmory:steel_ingot"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_grenade_m67": {
+      "conditions": {
+        "items": [
+          {
+            "items": "turtsarmory:grenade_m67"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "turtsarmory:drone_fpv"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_steel_ingot",
+      "has_grenade_m67"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "turtsarmory:drone_fpv"
+    ]
+  }
+}

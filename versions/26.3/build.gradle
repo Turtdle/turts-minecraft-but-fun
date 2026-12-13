@@ -38,12 +38,15 @@ sourceSets.main.resources {
     //    by prepareSharedAssets below.
     //  - data/<ns>/recipe: 1.21.1 recipes use {"item": ...} ingredient objects; 26.x takes plain ids.
     //    The 26.3-format copies live in versions/26.3/src/main/resources/data/<ns>/recipe.
+    //  - data/<ns>/advancement/recipes: the recipe-unlock advancements, whose recipe_unlocked trigger takes "recipe"
+    //    on 1.21.1 and "recipes" on 26.x. Both sets are written by tools/recipe_unlocks.py.
     exclude { FileTreeElement element ->
         if (!element.file.absolutePath.startsWith(sharedResourcesPath)) return false
         def segments = element.relativePath.segments
         if (segments.length < 3) return false
         return (segments[0] == 'assets' && segments[2] in ['geo', 'animations', 'models', 'lang'])
                 || (segments[0] == 'data' && segments[2] == 'recipe')
+                || (segments[0] == 'data' && segments[2] == 'advancement' && segments.length > 3 && segments[3] == 'recipes')
     }
 }
 

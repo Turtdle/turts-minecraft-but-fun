@@ -26,6 +26,17 @@ server yourself or use a host that supports NeoForge and lets you upload custom 
 Players should [install the same release](../README.md#start-playing), launch **Turt's Armory** for the
 matching version and choose **Multiplayer → Add Server**. That launcher profile includes both mods.
 
+## If a player sees "Turt's Minecraft But Fun required"
+
+Check that the player picked the server's Minecraft version in the launcher. If they did, compare the server's
+three jars with the files from the release the players installed. Starting with r4, the server checks the
+contents of those jars when players connect. Two releases can have identical filenames and different contents.
+Unrelated client mods don't count toward this check.
+
+If the server runs the latest release, the player can close the game and launcher and rerun the
+[Windows installer](https://github.com/Turtdle/turts-minecraft-but-fun/releases/latest/download/TurtsMinecraftButFunInstaller.exe).
+If the server runs an older release, use the matching jars from that release or update the server and players together.
+
 ## Update an existing world
 
 1. Stop the server and back up the world, configuration and current jars.

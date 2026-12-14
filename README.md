@@ -6,7 +6,13 @@ Minecraft Java Edition **1.21.1** or **26.3** with NeoForge.
 
 **[Download the Windows installer](https://github.com/Turtdle/turts-minecraft-but-fun/releases/latest/download/TurtsMinecraftButFunInstaller.exe)** · [Release notes](https://github.com/Turtdle/turts-minecraft-but-fun/releases/latest) · [Host a server](docs/SERVER_HOSTING.md)
 
-![A galaxy of purple and blue stars swirls above Umbral Isle under the full moon in Starlight](docs/umbral-isle.png)
+<p align="center">
+<a href="docs/screenshots/last-witness.png"><img width="49%" alt="The Last Witness spreads six wings in front of the moon." src="docs/screenshots/last-witness.png"></a>
+<a href="docs/screenshots/giant-skeleton.png"><img width="49%" alt="A Giant Skeleton guards a graveyard at dusk." src="docs/screenshots/giant-skeleton.png"></a>
+<br>
+<a href="docs/screenshots/starlight-cow.png"><img width="49%" alt="A Starlight Cow and calf stand beside a glowing flower." src="docs/screenshots/starlight-cow.png"></a>
+<a href="docs/screenshots/player.png"><img width="49%" alt="Steve wears Reinforced Starlight armor and holds a Starlight Katana under the full moon." src="docs/screenshots/player.png"></a>
+</p>
 
 ## Start playing
 

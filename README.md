@@ -17,7 +17,7 @@ and clear player blocks except the activating base. Keep builds outside these ar
 Playing it
 ----------
 
-**Easiest: the installer.** Download `TurtsArmoryInstaller.exe` from the
+**Easiest: the installer.** Download `TurtsMinecraftButFunInstaller.exe` from the
 [latest release](https://github.com/Turtdle/turts-minecraft-but-fun/releases/latest) and run it. It needs Minecraft Java
 Edition installed and opened once (if it isn't, the installer says so and changes nothing). Pick a game version and
 press Install. It puts NeoForge, Turt's Armory, Turt's Minecraft But Fun and GeckoLib in a dedicated instance

@@ -1,4 +1,4 @@
-// Turt's Armory installer: a small Windows exe (C#, .NET Framework 4.x, which ships with Windows 10/11, so players
+// Turt's Minecraft But Fun installer: a small Windows exe (C#, .NET Framework 4.x, which ships with Windows 10/11, so players
 // need nothing else). Build: tools/installer/build.bat (uses the C# compiler that comes with Windows).
 //
 // What it does:
@@ -30,8 +30,8 @@ using System.Threading;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
-[assembly: System.Reflection.AssemblyTitle("Turt's Armory + Minecraft But Fun Installer")]
-[assembly: System.Reflection.AssemblyProduct("Turt's Armory")]
+[assembly: System.Reflection.AssemblyTitle("Turt's Minecraft But Fun Installer")]
+[assembly: System.Reflection.AssemblyProduct("Turt's Minecraft But Fun")]
 [assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
 
 namespace ModernArmory.Installer
@@ -184,7 +184,7 @@ namespace ModernArmory.Installer
             }
             var targets = Targets();
             var target = minecraftVersion == null ? targets[0] : targets.FirstOrDefault(t => t.Minecraft == minecraftVersion);
-            if (target == null) throw new Exception("No Turt's Armory release for Minecraft " + minecraftVersion);
+            if (target == null) throw new Exception("No Turt's Minecraft But Fun release for Minecraft " + minecraftVersion);
             log("Installing Turt's Armory and Turt's Minecraft But Fun for " + target.Label);
 
             if (!opts.SkipNeoForge) InstallNeoForge(target);
@@ -351,7 +351,7 @@ namespace ModernArmory.Installer
         static WebClient Client()
         {
             var c = new WebClient();
-            c.Headers[HttpRequestHeader.UserAgent] = "TurtsArmoryInstaller/1.0";
+            c.Headers[HttpRequestHeader.UserAgent] = "TurtsMinecraftButFunInstaller/1.0";
             return c;
         }
 
@@ -381,7 +381,7 @@ namespace ModernArmory.Installer
         public MainForm(Options opts)
         {
             this.opts = opts;
-            Text = "Turt's Armory + Minecraft But Fun Installer";
+            Text = "Turt's Minecraft But Fun Installer";
             Width = 620;
             Height = 420;
             StartPosition = FormStartPosition.CenterScreen;
@@ -411,7 +411,7 @@ namespace ModernArmory.Installer
             if (!probe.MinecraftInstalled())
             {
                 MessageBox.Show(this, "Minecraft Java Edition isn't installed on this PC (or hasn't been opened yet).\n\nNothing was changed.",
-                    "Turt's Armory", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    "Turt's Minecraft But Fun Installer", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 Close();
                 return;
             }
@@ -440,7 +440,7 @@ namespace ModernArmory.Installer
             if (Installer.LauncherRunning())
             {
                 MessageBox.Show(this, "Please close the Minecraft Launcher first, then press Install again.",
-                    "Turt's Armory", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    "Turt's Minecraft But Fun Installer", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             var target = targets[versions.SelectedIndex];
@@ -453,7 +453,7 @@ namespace ModernArmory.Installer
                     new Installer(opts, Log).Run(target.Minecraft);
                     BeginInvoke(new Action(() => MessageBox.Show(this,
                         "Turt's Armory and Turt's Minecraft But Fun are installed.\n\nOpen the Minecraft Launcher, pick \"" + target.ProfileName + "\" and press Play.",
-                        "Turt's Armory", MessageBoxButtons.OK, MessageBoxIcon.Information)));
+                        "Turt's Minecraft But Fun Installer", MessageBoxButtons.OK, MessageBoxIcon.Information)));
                 }
                 catch (Exception e)
                 {

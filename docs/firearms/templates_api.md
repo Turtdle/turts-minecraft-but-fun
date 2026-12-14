@@ -1,3 +1,6 @@
+> **Historical Armory model template notes.** These notes describe an earlier development pass.
+> See the [current development guide](../DEVELOPMENT.md) or [install Turt's Minecraft But Fun](../../README.md).
+
 ## Result
 
 Created `tools\modelgen\templates.py` and extended `tools\modelgen\attachments.py` (5 new muzzle devices; existing functions untouched; `armorygen.py` not changed). No Java/Gradle/JSON assets touched.

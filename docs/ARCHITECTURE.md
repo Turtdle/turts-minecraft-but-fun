@@ -1,4 +1,7 @@
-# Modern Armory architecture
+# Turt's Armory architecture
+
+This guide covers the Armory mod bundled with [Turt's Minecraft But Fun](../README.md).
+See [Development](DEVELOPMENT.md) for builds and tests.
 
 Minecraft 1.21.1, NeoForge 21.1, GeckoLib 4.9 (root project). `versions/26.3` is a port of the
 same structure; keep classes and package names parallel so changes port file by file.

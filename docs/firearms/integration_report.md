@@ -1,3 +1,6 @@
+> **Historical Armory integration report.** These notes describe an earlier development pass.
+> See the [current development guide](../DEVELOPMENT.md) or [install Turt's Minecraft But Fun](../../README.md).
+
 # Refactor
 TASK 1 (architecture refactor) is done and verified. `./gradlew build` passes. The core autotest gives the same screenshots and the same [autotest] log values as the baseline taken before any change. The tour scenario works for m4 and m2010. I only touched the root project: versions/26.3 and tools/modelgen/guns/*.py are unchanged.
 

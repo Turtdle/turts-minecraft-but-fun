@@ -5,13 +5,13 @@
 //  1. Finds Minecraft Java Edition (%APPDATA%\.minecraft with the launcher's launcher_profiles.json). If it isn't
 //     there, it says so and changes nothing.
 //  2. Reads install.json from the latest release of the mod's GitHub repository: per Minecraft version, the NeoForge
-//     version and the jars to put in the mods folder (Turt's Armory, Turt's Minecraft But Fun and GeckoLib). So a new
+//     version and the jars to put in the mods folder (both Minecraft But Fun modules and GeckoLib). So a new
 //     mod version needs a new release, not a new installer.
 //  3. Installs NeoForge for that Minecraft version (unless it already is), running NeoForge's own installer with the
 //     Java runtime the Minecraft Launcher brings along.
-//  4. Puts the mods and GeckoLib into their own game folder (.minecraft\instances\modern-armory-<version>\mods),
+//  4. Puts the mods and GeckoLib into their own game folder (.minecraft\instances\turts-minecraft-but-fun-<version>\mods),
 //     replacing older copies there (OwnedPrefixes) and leaving any other mods alone.
-//  5. Adds a "Turt's Armory (<version>)" profile to the Minecraft Launcher (keeping a backup of the profiles file).
+//  5. Adds a "Turt's Minecraft But Fun (<version>)" profile to the Minecraft Launcher (keeping a backup of the profiles file).
 //
 // Options (mostly for testing): --version <mc>  --minecraft-dir <dir>  --release-dir <local folder with install.json
 // and the jars, instead of GitHub>  --java <java.exe>  --skip-neoforge  --yes (no window: install and exit).
@@ -32,9 +32,9 @@ using System.Windows.Forms;
 
 [assembly: System.Reflection.AssemblyTitle("Turt's Minecraft But Fun Installer")]
 [assembly: System.Reflection.AssemblyProduct("Turt's Minecraft But Fun")]
-[assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.1.0.0")]
 
-namespace ModernArmory.Installer
+namespace TurtsMinecraftButFun.Installer
 {
     /// <summary>What to install for one Minecraft version (one entry of install.json).</summary>
     sealed class Target
@@ -44,10 +44,9 @@ namespace ModernArmory.Installer
         public List<string> Mods = new List<string>(); // jar file names in the release
         public string Label { get { return "Minecraft " + Minecraft + " (NeoForge " + NeoForge + ")"; } }
         public string VersionId { get { return "neoforge-" + NeoForge; } }
-        // The key (and the game folder) keep the mod's old name, so reinstalling renames the existing profile and
-        // keeps its worlds and settings instead of making a second one.
-        public string ProfileKey { get { return "modern-armory-" + Minecraft; } }
-        public string ProfileName { get { return "Turt's Armory (" + Minecraft + ")"; } }
+        public string ProfileKey { get { return "turts-minecraft-but-fun-" + Minecraft; } }
+        public string LegacyKey { get { return "modern-armory-" + Minecraft; } }
+        public string ProfileName { get { return "Turt's Minecraft But Fun (" + Minecraft + ")"; } }
     }
 
     static class Program
@@ -56,7 +55,7 @@ namespace ModernArmory.Installer
         internal const string Repo = "Turtdle/turts-minecraft-but-fun";
         internal const string NeoForgeMaven = "https://maven.neoforged.net/releases/net/neoforged/neoforge/";
         /// <summary>Jar name prefixes the installer owns in its mods folder: older copies of these are replaced.</summary>
-        // jar names of the mods this installer manages: older versions of these are removed (modernarmory = Turt's Armory,
+        // jar names of the mods this installer manages: older versions of these are removed (modernarmory = equipment,
         // turtsfun = Turt's Minecraft But Fun)
         internal static readonly string[] OwnedPrefixes = { "modernarmory", "turtsfun", "geckolib" };
 
@@ -81,7 +80,7 @@ namespace ModernArmory.Installer
     sealed class Options
     {
         public string Version, MinecraftDir, ReleaseDir, Java;
-        public bool SkipNeoForge, Headless;
+        public bool SkipNeoForge, Headless, ProfileOnly;
 
         public static Options Parse(string[] a)
         {
@@ -95,6 +94,7 @@ namespace ModernArmory.Installer
                     case "--release-dir": o.ReleaseDir = a[++i]; break;
                     case "--java": o.Java = a[++i]; break;
                     case "--skip-neoforge": o.SkipNeoForge = true; break;
+                    case "--profile-only": o.ProfileOnly = true; break;
                     case "--yes": o.Headless = true; break;
                 }
             }
@@ -185,12 +185,28 @@ namespace ModernArmory.Installer
             var targets = Targets();
             var target = minecraftVersion == null ? targets[0] : targets.FirstOrDefault(t => t.Minecraft == minecraftVersion);
             if (target == null) throw new Exception("No Turt's Minecraft But Fun release for Minecraft " + minecraftVersion);
-            log("Installing Turt's Armory and Turt's Minecraft But Fun for " + target.Label);
+            log("Installing Turt's Minecraft But Fun for " + target.Label);
 
+            if (!Regex.IsMatch(target.Minecraft, @"^[0-9]+(\.[0-9]+)+$"))
+                throw new InvalidDataException("Invalid Minecraft version in install.json.");
+            string instances = Path.Combine(opts.MinecraftDir, "instances");
+            string current = Path.Combine(instances, target.ProfileKey);
+            string legacy = Path.Combine(instances, target.LegacyKey);
+            if (Directory.Exists(current) && Directory.Exists(legacy))
+                throw new IOException("Two instance folders exist for " + target.Label +
+                    ". Back them up and move the unused folder outside instances before updating.");
+            string gameDir = Directory.Exists(legacy) ? legacy : current;
+            string mods = Path.Combine(gameDir, "mods");
+            if (opts.ProfileOnly)
+            {
+                // Local release tooling has already installed and verified the jars.
+                if (target.Mods.Count == 0 || !target.Mods.All(jar => File.Exists(Path.Combine(mods, jar))))
+                    throw new IOException("Missing installed files for " + target.ProfileName);
+                AddProfile(target, gameDir, current);
+                return true;
+            }
             if (!opts.SkipNeoForge) InstallNeoForge(target);
 
-            string gameDir = Path.Combine(opts.MinecraftDir, "instances", target.ProfileKey);
-            string mods = Path.Combine(gameDir, "mods");
             Directory.CreateDirectory(mods);
             // Finish downloading the entire set before touching the existing installation.
             string staging = Path.Combine(gameDir, ".install-" + Guid.NewGuid().ToString("N"));
@@ -217,13 +233,14 @@ namespace ModernArmory.Installer
                     string source = Path.Combine(staging, jar);
                     if (File.Exists(dest)) File.Replace(source, dest, null);
                     else File.Move(source, dest);
-                    log("Added " + jar);
+                    log("Installed " + (jar.StartsWith("geckolib-") ? "GeckoLib" :
+                        jar.StartsWith("turtsfun-") ? "Turt's Minecraft But Fun" : "equipment module") + ".");
                 }
                 foreach (var old in managed)
                 {
                     if (target.Mods.Contains(Path.GetFileName(old), StringComparer.OrdinalIgnoreCase)) continue;
                     File.Delete(old);
-                    log("Removed old " + Path.GetFileName(old));
+                    log("Removed an older module version.");
                 }
             }
             finally
@@ -232,7 +249,7 @@ namespace ModernArmory.Installer
                 Directory.Delete(staging);
             }
 
-            AddProfile(target, gameDir);
+            AddProfile(target, gameDir, current);
             log("Done. Open the Minecraft Launcher, choose \"" + target.ProfileName + "\" next to the Play button, and press Play.");
             return true;
         }
@@ -324,9 +341,12 @@ namespace ModernArmory.Installer
         }
 
         /// <summary>Adds (or updates) the launcher profile, keeping everything else in the file as it was.</summary>
-        void AddProfile(Target target, string gameDir)
+        void AddProfile(Target target, string gameDir, string current)
         {
-            File.Copy(ProfilesFile, ProfilesFile + ".bak-modern-armory", true);
+            if (LauncherRunning() && String.Equals(Path.GetFullPath(opts.MinecraftDir).TrimEnd(Path.DirectorySeparatorChar),
+                    Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), ".minecraft"),
+                    StringComparison.OrdinalIgnoreCase))
+                throw new IOException("Close the Minecraft Launcher before updating profiles.");
             var js = new JavaScriptSerializer { MaxJsonLength = int.MaxValue };
             var root = (Dictionary<string, object>)js.DeserializeObject(File.ReadAllText(ProfilesFile));
             if (!root.ContainsKey("profiles")) root["profiles"] = new Dictionary<string, object>();
@@ -334,15 +354,42 @@ namespace ModernArmory.Installer
             string now = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ");
             Dictionary<string, object> p;
             if (profiles.ContainsKey(target.ProfileKey)) p = (Dictionary<string, object>)profiles[target.ProfileKey];
+            else if (profiles.ContainsKey(target.LegacyKey))
+            {
+                p = (Dictionary<string, object>)profiles[target.LegacyKey];
+                profiles.Remove(target.LegacyKey);
+                profiles[target.ProfileKey] = p;
+                if (root.ContainsKey("selectedProfile") && target.LegacyKey.Equals(root["selectedProfile"]))
+                    root["selectedProfile"] = target.ProfileKey;
+            }
             else profiles[target.ProfileKey] = p = new Dictionary<string, object> { { "created", now } };
             p["name"] = target.ProfileName;
             p["type"] = "custom";
             p["lastVersionId"] = target.VersionId;
-            p["gameDir"] = gameDir;
-            p["icon"] = "Furnace";
+            p["gameDir"] = current;
+            if (!p.ContainsKey("icon")) p["icon"] = "Furnace";
             p["lastUsed"] = now;
             if (!p.ContainsKey("javaArgs")) p["javaArgs"] = "-Xmx4G -XX:+UnlockExperimentalVMOptions -XX:+UseG1GC";
-            File.WriteAllText(ProfilesFile, js.Serialize(root), new UTF8Encoding(false));
+            // Rename the whole version folder so saves, settings and third-party mods stay together.
+            // Never merge two directories. Roll the rename back if the profile write fails.
+            string temp = ProfilesFile + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            bool moved = false;
+            try
+            {
+                File.WriteAllText(temp, js.Serialize(root), new UTF8Encoding(false));
+                if (gameDir != current)
+                {
+                    Directory.Move(gameDir, current);
+                    moved = true;
+                }
+                File.Replace(temp, ProfilesFile, ProfilesFile + ".bak-" + target.ProfileKey);
+            }
+            catch
+            {
+                if (moved) Directory.Move(current, gameDir);
+                throw;
+            }
+            finally { if (File.Exists(temp)) File.Delete(temp); }
             log("Added the \"" + target.ProfileName + "\" profile to the Minecraft Launcher.");
         }
 
@@ -351,7 +398,7 @@ namespace ModernArmory.Installer
         static WebClient Client()
         {
             var c = new WebClient();
-            c.Headers[HttpRequestHeader.UserAgent] = "TurtsMinecraftButFunInstaller/1.0";
+            c.Headers[HttpRequestHeader.UserAgent] = "TurtsMinecraftButFunInstaller/1.1";
             return c;
         }
 
@@ -452,7 +499,7 @@ namespace ModernArmory.Installer
                 {
                     new Installer(opts, Log).Run(target.Minecraft);
                     BeginInvoke(new Action(() => MessageBox.Show(this,
-                        "Turt's Armory and Turt's Minecraft But Fun are installed.\n\nOpen the Minecraft Launcher, pick \"" + target.ProfileName + "\" and press Play.",
+                        "Turt's Minecraft But Fun is installed.\n\nOpen the Minecraft Launcher, pick \"" + target.ProfileName + "\" and press Play.",
                         "Turt's Minecraft But Fun Installer", MessageBoxButtons.OK, MessageBoxIcon.Information)));
                 }
                 catch (Exception e)

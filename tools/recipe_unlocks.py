@@ -1,4 +1,4 @@
-"""Writes the recipe-unlock advancements for Turt's Armory and Turt's Minecraft But Fun, both game versions.
+"""Writes the recipe-unlock advancements for both Minecraft But Fun modules, both game versions.
 
 A recipe only shows in the recipe book once the player has unlocked it. Vanilla unlocks each recipe with a hidden
 advancement under data/<ns>/advancement/recipes/: "has an ingredient" OR "already has the recipe", rewarding the

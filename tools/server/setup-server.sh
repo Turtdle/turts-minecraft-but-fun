@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sets up (or updates) a Modern Armory server on an Ubuntu 22.04 / 24.04 machine (x86_64 or ARM64, e.g. Oracle
+# Sets up (or updates) a server for Turt's Minecraft But Fun on an Ubuntu 22.04 / 24.04 machine (x86_64 or ARM64, e.g. Oracle
 # Cloud's free Ampere VM), as root:
 #
 #   sudo bash setup-server.sh --accept-eula [--mc 1.21.1] [--ram 8G] [--whitelist "Alice,Bob"] [--motd "text"]
@@ -11,7 +11,7 @@
 # --whitelist    players allowed to join (comma separated); more later with: mc-cmd "whitelist add Name"
 #
 # What you get:
-#   /opt/minecraft/server           NeoForge server, mods/ with Armory + Minecraft But Fun + GeckoLib from the latest GitHub release
+#   /opt/minecraft/server           NeoForge server, mods/ with both Minecraft But Fun modules + GeckoLib from the latest GitHub release
 #   minecraft.service               starts on boot, restarts after a crash; online mode + whitelist on
 #   mc-cmd "<command>"              runs a console command (RCON, localhost only), e.g. mc-cmd "op Alice"
 #   modern-armory-backup.timer      world backup every day at 04:00 to /opt/minecraft/backups (last 7 kept)
@@ -21,7 +21,7 @@ set -euo pipefail
 REPO="Turtdle/turts-minecraft-but-fun"
 BASE=/opt/minecraft
 DIR=$BASE/server
-MC="1.21.1"; RAM=""; WHITELIST=""; MOTD="Modern Armory"; EULA=0; UPDATE=0
+MC="1.21.1"; RAM=""; WHITELIST=""; MOTD="Turt's Minecraft But Fun"; EULA=0; UPDATE=0
 NEOFORGE_MAVEN="https://maven.neoforged.net/releases/net/neoforged/neoforge"
 
 die() { echo "error: $*" >&2; exit 1; }
@@ -60,7 +60,7 @@ if [ "$UPDATE" = 0 ]; then
 fi
 
 # ---- what to install, from the latest GitHub release ----------------------------------------------------------
-say "Reading the latest Modern Armory release"
+say "Reading the latest Turt's Minecraft But Fun release"
 RELEASE_JSON=$(curl -fsSL -H "User-Agent: modern-armory-setup" "https://api.github.com/repos/$REPO/releases/latest")
 PLAN=$(MC="$MC" python3 -c '
 import json, os, sys, urllib.request
@@ -187,7 +187,7 @@ chmod 755 /usr/local/bin/modern-armory-backup
 # ---- services ----------------------------------------------------------------------------------------------------
 cat > /etc/systemd/system/minecraft.service <<EOF
 [Unit]
-Description=Modern Armory Minecraft server
+Description=Turt's Minecraft But Fun server
 After=network-online.target
 Wants=network-online.target
 
@@ -206,7 +206,7 @@ WantedBy=multi-user.target
 EOF
 cat > /etc/systemd/system/modern-armory-backup.service <<EOF
 [Unit]
-Description=Modern Armory world backup
+Description=Turt's Minecraft But Fun world backup
 [Service]
 Type=oneshot
 User=minecraft
@@ -214,7 +214,7 @@ ExecStart=/usr/local/bin/modern-armory-backup
 EOF
 cat > /etc/systemd/system/modern-armory-backup.timer <<EOF
 [Unit]
-Description=Daily Modern Armory world backup
+Description=Daily Turt's Minecraft But Fun world backup
 [Timer]
 OnCalendar=*-*-* 04:00:00
 Persistent=true
@@ -256,7 +256,7 @@ fi
 IP=$(curl -fsS -4 --max-time 5 https://api.ipify.org 2>/dev/null || hostname -I | awk '{print $1}')
 cat <<EOF
 
-Modern Armory $TAG is running (Minecraft $MC, NeoForge $NEOFORGE).
+Turt's Minecraft But Fun $TAG is running (Minecraft $MC, NeoForge $NEOFORGE).
   Address for players:  $IP
   Add a player:         mc-cmd "whitelist add <name>"     Make an admin: mc-cmd "op <name>"
   Logs:                 journalctl -u minecraft -f        Restart: systemctl restart minecraft

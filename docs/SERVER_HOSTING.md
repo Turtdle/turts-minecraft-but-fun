@@ -23,8 +23,8 @@ server yourself or use a host that supports NeoForge and lets you upload custom 
    and run `whitelist add <player>` in the server console for each friend.
 6. Start the server if it isn't already running. Once the log says `Done`, share the address with your players.
 
-Players should [install the same release](../README.md#start-playing), launch **Turt's Armory** for the
-matching version and choose **Multiplayer → Add Server**. That launcher profile includes both mods.
+Players should [install the same release](../README.md#start-playing), launch **Turt's Minecraft But Fun** for the
+matching version and choose **Multiplayer → Add Server**. That profile includes both modules.
 
 ## If a player sees "Turt's Minecraft But Fun required"
 

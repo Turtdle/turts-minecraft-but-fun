@@ -1,14 +1,14 @@
-# Developing Turt's Armory
+# Developing the equipment module for Turt's Minecraft But Fun
 
-[Back to Turt's Minecraft But Fun](../README.md) · [Armory architecture](ARCHITECTURE.md)
+[Back to Turt's Minecraft But Fun](../README.md) · [Equipment architecture](ARCHITECTURE.md)
 
-This repository contains the source for Turt's Armory and the Windows installer. The Gradle builds below
-produce Armory only. To play the full bundle, get the installer or the three matching jars from the
+This repository contains the source for the equipment module and the Windows installer. The Gradle builds below
+produce the equipment jar only. To play the full bundle, get the installer or the three matching jars from the
 [latest release](https://github.com/Turtdle/turts-minecraft-but-fun/releases/latest).
 
-The Armory mod ID is `turtsarmory`. The Java package (`com.modernarmory`), asset paths and jar filenames
-still use the original name. The installer keeps the existing `modern-armory-<version>` instance folders
-so updates reuse players' saves.
+The equipment mod ID is `turtsarmory`. The Java package (`com.modernarmory`), asset paths and jar filenames
+still use the original name. The installer migrates `modern-armory-<version>` to `turts-minecraft-but-fun-<version>`
+when the new folder does not already exist. It keeps the player's saves, settings and additional mods.
 
 ## Repository layout
 

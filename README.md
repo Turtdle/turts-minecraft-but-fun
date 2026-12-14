@@ -4,7 +4,7 @@ Ride a Wishing Star to the floating islands of **Starlight**. Watch the sand for
 or cross the lake on Starwater Isle and face the Starlight Leviathan. Play solo or with friends on
 Minecraft Java Edition **1.21.1** or **26.3** with NeoForge.
 
-**[Download the Windows installer](https://github.com/Turtdle/turts-minecraft-but-fun/releases/latest/download/TurtsMinecraftButFunInstaller.exe)** · [Release notes and jars](https://github.com/Turtdle/turts-minecraft-but-fun/releases/latest) · [Host a server](docs/SERVER_HOSTING.md)
+**[Download the Windows installer](https://github.com/Turtdle/turts-minecraft-but-fun/releases/latest/download/TurtsMinecraftButFunInstaller.exe)** · [Release notes](https://github.com/Turtdle/turts-minecraft-but-fun/releases/latest) · [Host a server](docs/SERVER_HOSTING.md)
 
 ![A galaxy of purple and blue stars swirls above Umbral Isle under the full moon in Starlight](docs/umbral-isle.png)
 
@@ -12,10 +12,10 @@ Minecraft Java Edition **1.21.1** or **26.3** with NeoForge.
 
 1. Open Minecraft Java Edition once, then close both the game and the launcher.
 2. Run `TurtsMinecraftButFunInstaller.exe`, choose your Minecraft version and click **Install**.
-3. Reopen the launcher and select **Turt's Armory (1.21.1)** or **Turt's Armory (26.3)**. The profile keeps its original name and includes both mods.
+3. Reopen the launcher and select **Turt's Minecraft But Fun (1.21.1)** or **Turt's Minecraft But Fun (26.3)**.
 
-The installer sets up NeoForge, Turt's Minecraft But Fun, Turt's Armory and GeckoLib in a separate game
-folder for each version. **Back up your world before updating.** Run the installer again to update.
+**Back up your world before updating.** Download the current installer to rename an older profile and keep its worlds and settings.
+The installer sets up NeoForge, both Minecraft But Fun modules and GeckoLib in a separate folder for each version.
 Everyone on a server needs the same release, even when the jar names stay the same.
 
 ## Your first adventure
@@ -46,6 +46,6 @@ lists the exact jar filenames for each version. For multiplayer, follow the [ser
 
 ## Source code
 
-This repository contains [Turt's Armory](docs/DEVELOPMENT.md) and the [Windows installer](tools/installer/).
+This repository contains [the equipment module](docs/DEVELOPMENT.md) and the [Windows installer](tools/installer/).
 The [release downloads](https://github.com/Turtdle/turts-minecraft-but-fun/releases/latest) include the compiled
 Turt's Minecraft But Fun mod for both versions.

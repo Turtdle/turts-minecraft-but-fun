@@ -1,6 +1,6 @@
-# Turt's Armory architecture
+# Turt's Minecraft But Fun equipment architecture
 
-This guide covers the Armory mod bundled with [Turt's Minecraft But Fun](../README.md).
+This guide covers the equipment module bundled with [Turt's Minecraft But Fun](../README.md).
 See [Development](DEVELOPMENT.md) for builds and tests.
 
 Minecraft 1.21.1, NeoForge 21.1, GeckoLib 4.9 (root project). `versions/26.3` is a port of the

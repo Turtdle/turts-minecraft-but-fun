@@ -223,3 +223,6 @@ idea {
         downloadJavadoc = true
     }
 }
+
+// prepareHiddenAutotest also covers fresh checkouts, before NeoForge can open its early loading window.
+apply from: 'gradle/hidden-autotest.gradle'

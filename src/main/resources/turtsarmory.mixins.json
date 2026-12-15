@@ -9,6 +9,10 @@
     "InventoryMixin",
     "SimpleContainerMixin"
   ],
+  "client": [
+    "client.AutoTestMouseMixin",
+    "client.AutoTestWindowMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

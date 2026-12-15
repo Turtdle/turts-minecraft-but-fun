@@ -1,0 +1,20 @@
+// Only the scripted clients use these private game directories. Never modify a launcher profile.
+tasks.matching { it.name in ['runAutotest', 'runAutotestMp'] }.configureEach { run ->
+    def gameDir = file(run.name == 'runAutotestMp' ? 'runs/autotest-mp' : 'runs/autotest')
+    doFirst {
+        def config = new File(gameDir, 'config/fml.toml')
+        config.parentFile.mkdirs()
+        def original = config.exists() ? config.getText('UTF-8') : ''
+        def setting = ~/(?m)^[ \t]*earlyWindowControl[ \t]*=[ \t]*(?:true|false)/
+        def updated = setting.matcher(original).find()
+                ? original.replaceFirst(setting, 'earlyWindowControl = false')
+                : 'earlyWindowControl = false\n' + original
+        if (updated != original) config.setText(updated, 'UTF-8')
+
+        // A new test folder must bypass the first-run prompt and be silent from the start.
+        def options = new File(gameDir, 'options.txt')
+        if (!options.exists()) {
+            options.setText('onboardAccessibility:false\nsoundCategory_master:0.0\nfullscreen:false\n', 'UTF-8')
+        }
+    }
+}

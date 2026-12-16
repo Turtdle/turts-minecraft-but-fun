@@ -62,6 +62,7 @@ public final class AutoTest {
     private static final boolean ENABLED = Boolean.getBoolean("modernarmory.autotest");
     private static final Map<String, Runnable> SCENARIOS = Map.of(
             "core", AutoTestCore::script,
+            "offhand", AutoTestOffhand::script,
             "tour", () -> AutoTestTour.script(gunsProperty()),
             "mp", AutoTestMultiplayer::script); // joins a dedicated server (the autotestMp run)
 

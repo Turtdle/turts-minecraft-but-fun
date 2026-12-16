@@ -373,7 +373,12 @@ public final class ClientState {
     }
 
     static void onRenderHand(RenderHandEvent event) {
-        if (event.getHand() != InteractionHand.MAIN_HAND || !(event.getItemStack().getItem() instanceof GunItem gun)) return;
+        if (!(event.getItemStack().getItem() instanceof GunItem gun)) return;
+        // The first-person gun model supplies both arms. Never layer it over the main-hand pose.
+        if (event.getHand() == InteractionHand.OFF_HAND) {
+            event.setCanceled(true);
+            return;
+        }
         GunView v = GunViews.resolve(gun, event.getItemStack());
         if (v.scoped() && aimProgress >= SCOPE_IN) {
             event.setCanceled(true); // looking through the scope: the overlay replaces the gun

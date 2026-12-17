@@ -4,7 +4,7 @@ Ride a Wishing Star to the floating islands of **Starlight**. Watch the sand for
 or cross the lake on Starwater Isle and face the Starlight Leviathan. Play solo or with friends on
 Minecraft Java Edition **1.21.1** or **26.3** with NeoForge.
 
-**[Download the Windows installer](https://github.com/Turtdle/turts-minecraft-but-fun/releases/latest/download/TurtsMinecraftButFunInstaller.exe)** · [Release notes](https://github.com/Turtdle/turts-minecraft-but-fun/releases/latest) · [Host a server](docs/SERVER_HOSTING.md)
+**[Download the Windows installer](https://github.com/Turtdle/turts-minecraft-but-fun/releases/latest/download/TurtsMinecraftButFunInstaller.exe)** · [Release notes (spoilers)](docs/RELEASE_NOTES.md) · [Host a server](docs/SERVER_HOSTING.md)
 
 <p align="center">
 <a href="docs/screenshots/last-witness.png"><img width="49%" alt="The Last Witness spreads six wings in front of the moon." src="docs/screenshots/last-witness.png"></a>

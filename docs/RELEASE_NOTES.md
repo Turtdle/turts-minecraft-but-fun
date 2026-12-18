@@ -8,6 +8,29 @@
 ## Turt's Minecraft But Fun
 
 <details>
+<summary>r30</summary>
+
+**Summon Pillager**
+
+- The Pillager Mech has a separate 25% chance to drop a reusable Summon Pillager Scroll. The shield talisman still drops every time.
+- Spend 50 mana to summon three raiders for 30 seconds. Each can be a Pillager, Vindicator or Evoker. You can roll the same one more than once.
+- Summoned raiders, Vexes and Ice Golems prioritize enemy mobs. They can switch away from a player when a mob threatens you.
+
+**Dragon familiars**
+
+- Baby Ender Dragons climb away to fire a visible orb before diving back in with their claws.
+- Fire Dragons climb into a sweeping breath attack. Lightning Dragons weave low with forked bolts. Robot Dragons roll away after a missile volley.
+- Familiar hits now land independently of your own attacks.
+
+**Armory**
+
+- The ammo counter includes the Black Hole Talisman’s extra row. Reloads use that row after your regular inventory.
+
+[View downloads](https://github.com/Turtdle/turts-minecraft-but-fun/releases/tag/v1.3.3-turtsfun.0.1.0-r30)
+
+</details>
+
+<details>
 <summary>r29</summary>
 
 **Dragon familiars**

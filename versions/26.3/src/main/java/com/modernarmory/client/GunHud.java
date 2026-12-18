@@ -1,5 +1,6 @@
 package com.modernarmory.client;
 
+import com.modernarmory.gun.AmmoInventory;
 import com.modernarmory.item.GunItem;
 
 import net.minecraft.client.DeltaTracker;
@@ -18,8 +19,7 @@ final class GunHud {
 
         com.modernarmory.attachment.GunStats stats = com.modernarmory.attachment.GunStats.of(gun, stack);
         int ammo = ShotPredictor.ammo(gun, stack); // less our shots still on the way to the server
-        int carried = 0;
-        for (ItemStack st : mc.player.getInventory().getNonEquipmentItems()) if (gun.isAmmo(st)) carried += st.getCount();
+        int carried = AmmoInventory.count(mc.player.getInventory(), gun);
         Font font = mc.font;
         String main = ammo + " / " + stats.magazineSize();
         String sub = gun.fireMode(stack).label().toUpperCase() + "   " + (mc.player.isCreative() ? "∞" : carried);

@@ -7,6 +7,7 @@ import java.util.UUID;
 import com.modernarmory.Config;
 import com.modernarmory.ModernArmory;
 import com.modernarmory.attachment.GunStats;
+import com.modernarmory.gun.AmmoInventory;
 import com.modernarmory.gun.FireMode;
 import com.modernarmory.gun.GunSpec;
 import com.modernarmory.gun.ReloadContext;
@@ -300,15 +301,15 @@ public final class GunHandler {
 
         @Override
         public int available() {
-            return player.isCreative() ? Integer.MAX_VALUE : countAmmo(player, gun);
+            return player.isCreative() ? Integer.MAX_VALUE : AmmoInventory.count(player.getInventory(), gun);
         }
 
         @Override
         public int take(int rounds) {
             // the first matching stack in the inventory (hotbar first) decides ball or tracer
-            Item first = firstAmmo(player, gun);
+            Item first = AmmoInventory.first(player.getInventory(), gun);
             if (first != null) gun.setLoadedTracer(stack(), first == gun.tracerAmmoItem());
-            return player.isCreative() ? rounds : takeAmmo(player, gun, first, rounds);
+            return player.isCreative() ? rounds : AmmoInventory.take(player.getInventory(), first, rounds);
         }
 
         @Override
@@ -343,33 +344,6 @@ public final class GunHandler {
     private static void gunSound(ServerPlayer player, SoundEvent sound, float volume, float pitch, float delay) {
         player.level().playSound(player, player.getX(), player.getEyeY(), player.getZ(), sound, SoundSource.PLAYERS, volume, pitch);
         PacketDistributor.sendToPlayer(player, new LocalSoundPayload(sound.getLocation(), volume, pitch, delay));
-    }
-
-    private static int countAmmo(ServerPlayer player, GunItem gun) {
-        int n = 0;
-        for (ItemStack st : player.getInventory().items) if (gun.isAmmo(st)) n += st.getCount();
-        return n;
-    }
-
-    /** The ammo kind (ball or tracer) of the first matching stack, hotbar first; null if none. */
-    private static Item firstAmmo(ServerPlayer player, GunItem gun) {
-        for (ItemStack st : player.getInventory().items) if (gun.isAmmo(st)) return st.getItem();
-        return null;
-    }
-
-    /** Takes up to {@code want} rounds of {@code kind} (ball or tracer; never mixes them in one load). */
-    private static int takeAmmo(ServerPlayer player, GunItem gun, Item kind, int want) {
-        if (kind == null) return 0;
-        int got = 0;
-        for (ItemStack st : player.getInventory().items) {
-            if (got >= want) break;
-            if (st.is(kind)) {
-                int take = Math.min(want - got, st.getCount());
-                st.shrink(take);
-                got += take;
-            }
-        }
-        return got;
     }
 
     private GunHandler() {}

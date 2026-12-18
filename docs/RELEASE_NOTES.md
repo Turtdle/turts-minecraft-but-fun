@@ -8,6 +8,28 @@
 ## Turt's Minecraft But Fun
 
 <details>
+<summary>r28</summary>
+
+**Raids**
+
+- Every raid victory awards one Super Ominous Potion, even if no Evokers spawned. The player who killed the last Evoker gets it first. The closest eligible raid hero gets it if that player is unavailable.
+- If your inventory is full, look for a glowing potion at your feet. If no hero is available, it drops at the raid center.
+- Past victories won't award a potion retroactively.
+
+**Summons**
+
+- Your summons stay on their first target even if you hit another enemy.
+- Vexes dive together every two seconds. Each Vex and Ice Golem hit counts even when several land at once.
+
+**Logging**
+
+- You'll hear an oak snap as each wave of logs breaks.
+
+[View downloads](https://github.com/Turtdle/turts-minecraft-but-fun/releases/tag/v1.3.3-turtsfun.0.1.0-r28)
+
+</details>
+
+<details>
 <summary>r27</summary>
 
 **Familiars**

@@ -8,6 +8,39 @@
 ## Turt's Minecraft But Fun
 
 <details>
+<summary>r29</summary>
+
+**Dragon familiars**
+
+- Fire and Lightning Dragons each have a 15% chance to drop their egg. Put either egg or an Ender Dragon Egg in a Hatchery for ten minutes. Your hatchling goes Home to the Familiar Table.
+- Craft a Hatchery with obsidian in the corners, gold ingots on the sides and a diamond in the middle.
+- Robot Dragons drop 1–8 parts. Craft nine into a Robot Dragon Kit and use it to add the familiar.
+- Fire breathes down from above. Lightning fires a sustained bolt. Ender heals you at eight hearts or below and launches a breath fireball. Robot fires four homing missiles.
+- Find Iron, Diamond and Starlight Claws in loot chests. Each dragon has its own model and flight animations.
+
+**Familiar Table**
+
+- The new counter tracks unique species. Wolves have separate weapon and armor slots. Gear changes save immediately.
+- After you land from a glide, a standing familiar more than 24 blocks away catches up after one second on the ground.
+
+**Combat and spells**
+
+- Ryū Ichimonji hits in a full circle when you land the jump dash. It deals 27 damage with 4.5 blocks of reach in Survival.
+- The Lightning Dragon follows three melee attacks with a ranged attack, even up close. The first is a flyover.
+- Your Hollow Purple deals 135 base damage to bosses for 60 mana. PvP damage is unchanged.
+- Ignite allows half a block of aiming leeway. A rejected cast keeps you aimed without spending mana.
+- Behead lifts targets up to the ceiling and pulls the head three times as far. Mob trophies now show each species’ default face.
+
+**Fixes**
+
+- Ronin keeps dueling when Crystallize saves you. Spectating a teammate keeps working after the death animation.
+- Piranhafang sprouts can jump up a block. The Super Ominous Potion has a drinking sound on 26.3.
+
+[View downloads](https://github.com/Turtdle/turts-minecraft-but-fun/releases/tag/v1.3.3-turtsfun.0.1.0-r29)
+
+</details>
+
+<details>
 <summary>r28</summary>
 
 **Raids**

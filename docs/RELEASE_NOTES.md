@@ -8,6 +8,29 @@
 ## Turt's Minecraft But Fun
 
 <details>
+<summary>r31</summary>
+
+**Familiars**
+
+- Baby Fire, Lightning, Ender and Robot Dragons now help in PvP. Their splash attacks spare nearby bystanders.
+- Active familiars recover one heart per second after ten seconds out of combat for both you and your pet. Knockout rest times stay the same.
+- On 26.3, pinning the chunk counter no longer hides the familiar HUD.
+
+**Spells**
+
+- Intelligent is a rare helmet enchantment. Levels I, II and III add 5%, 7.5% and 10% spell damage.
+- Ignite keeps the full bonus even with a complete spell book and Enchanter gear.
+- Lightning and Hollow Purple each get a cast line in Minecraft chat. Only players within 32 blocks in the same dimension see it.
+
+**Herobrine**
+
+- The Warden summoned by the shrieker now chases and attacks its target.
+
+[View downloads](https://github.com/Turtdle/turts-minecraft-but-fun/releases/tag/v1.3.3-turtsfun.0.1.0-r31)
+
+</details>
+
+<details>
 <summary>r30</summary>
 
 **Summon Pillager**

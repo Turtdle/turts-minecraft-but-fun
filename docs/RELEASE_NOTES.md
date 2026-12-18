@@ -8,6 +8,34 @@
 ## Turt's Minecraft But Fun
 
 <details>
+<summary>r27</summary>
+
+**Familiars**
+
+- Your tamed pets become familiars as they load. If you have several, one stays active and the others wait at the Familiar Table. Check chat to see who stayed out.
+- Make the table with glass in the top center, lapis on either side of redstone in the middle and three iron ingots along the bottom.
+- Wolves can carry weapons and call a Spirit Stampede. Cats have Nine Lives. Parrots can dive and draw attention. Swapping pets keeps the ability timer running.
+- Familiars are in live playtesting. Back up your world before loading existing pets.
+
+**Boss fights**
+
+- Bosses have 20% more health. Each extra player still adds 60% of solo health. Your familiar counts as part of your attacks.
+- Herobrine can walk during his four-second breaks. His second phase chains six sword strikes. His beacon cuts through blocks when mob griefing is on.
+- Leviathan tracks the last attacker over the lake until Star Dive begins. The shore is safe from targeting.
+
+**Spells**
+
+- Each learned spell adds 0.5% to 2.5% potency based on rarity. A full collection adds 17.5% to spell damage, Mend healing and summon duration.
+- Hollow Purple starts at 90 damage against bosses. Giant Star deals 60% damage to players.
+- Updated spell sounds and first-person Mysterious Needle attacks.
+
+**World warning** — Rematches with the Last Witness, Crystal Golem and Umbral rebuild their arenas and erase player builds there except the activating base.
+
+[View downloads](https://github.com/Turtdle/turts-minecraft-but-fun/releases/tag/v1.3.3-turtsfun.0.1.0-r27)
+
+</details>
+
+<details>
 <summary>r26</summary>
 
 **Herobrine, lightning and Mend**

@@ -8,6 +8,16 @@
 ## Turt's Minecraft But Fun
 
 <details>
+<summary>r32</summary>
+
+- Lightning and Hollow Purple now show their spell icons in nearby chat. Lightning's words fade from pale yellow to gold. Hollow Purple's fade from pink to violet.
+- The Book of Monsters skips passive mobs and familiar species, including baby dragons. They no longer count toward completion or appear in book commands. Your existing kill records are safe.
+
+[View downloads](https://github.com/Turtdle/turts-minecraft-but-fun/releases/tag/v1.3.3-turtsfun.0.1.0-r32)
+
+</details>
+
+<details>
 <summary>r31</summary>
 
 **Familiars**

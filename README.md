@@ -20,6 +20,12 @@ Minecraft Java Edition **1.21.1** or **26.3** with NeoForge.
 2. Run `TurtsMinecraftButFunInstaller.exe`, choose your Minecraft version and click **Install**.
 3. Reopen the launcher and select **Turt's Minecraft But Fun (1.21.1)** or **Turt's Minecraft But Fun (26.3)**.
 
+**Lunar Client** users can skip the Minecraft Launcher steps. Select **Lunar Client** in the installer,
+choose your Minecraft version and click **Save pack**. Drag the saved `.mrpack` into
+[Lunar's Modpacks tab](https://www.lunarclient.com/news/how-lunar-client-simplifies-minecraft-modding).
+The pack uses NeoForge without Lunar's built-in client features. Importing a pack can create a separate instance.
+Back up your saves before updating.
+
 **Back up your world before updating.** Download the current installer to rename an older profile and keep its worlds and settings.
 The installer sets up NeoForge, both Minecraft But Fun modules and GeckoLib in a separate folder for each version.
 Everyone on a server needs the same release, even when the jar names stay the same.

@@ -8,6 +8,16 @@
 ## Turt's Minecraft But Fun
 
 <details>
+<summary>r33</summary>
+
+- Familiar PvP starts off. Use the switch at the top of the Familiar Table to let your pets fight other players. Switching it off makes them drop player targets immediately. Your choice applies to all your familiars and survives death.
+- The Windows installer can now export a Lunar Client modpack for either Minecraft version.
+
+[View downloads](https://github.com/Turtdle/turts-minecraft-but-fun/releases/tag/v1.3.3-turtsfun.0.1.0-r33)
+
+</details>
+
+<details>
 <summary>r32</summary>
 
 - Lightning and Hollow Purple now show their spell icons in nearby chat. Lightning's words fade from pale yellow to gold. Hollow Purple's fade from pink to violet.

@@ -1,7 +1,10 @@
 // Turt's Minecraft But Fun installer: a small Windows exe (C#, .NET Framework 4.x, which ships with Windows 10/11, so players
 // need nothing else). Build: tools/installer/build.bat (uses the C# compiler that comes with Windows).
 //
-// What it does:
+// Lunar Client: --lunar-pack <destination.mrpack> exports a self-contained NeoForge pack for the Modpacks tab.
+// No local launcher files are needed or changed for that path.
+//
+// Minecraft Launcher:
 //  1. Finds Minecraft Java Edition (%APPDATA%\.minecraft with the launcher's launcher_profiles.json). If it isn't
 //     there, it says so and changes nothing.
 //  2. Reads install.json from the latest release of the mod's GitHub repository: per Minecraft version, the NeoForge
@@ -22,6 +25,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Net;
 using System.Text;
@@ -32,7 +36,7 @@ using System.Windows.Forms;
 
 [assembly: System.Reflection.AssemblyTitle("Turt's Minecraft But Fun Installer")]
 [assembly: System.Reflection.AssemblyProduct("Turt's Minecraft But Fun")]
-[assembly: System.Reflection.AssemblyVersion("1.1.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.2.0.0")]
 
 namespace TurtsMinecraftButFun.Installer
 {
@@ -79,7 +83,7 @@ namespace TurtsMinecraftButFun.Installer
 
     sealed class Options
     {
-        public string Version, MinecraftDir, ReleaseDir, Java;
+        public string Version, MinecraftDir, ReleaseDir, Java, LunarPack;
         public bool SkipNeoForge, Headless, ProfileOnly;
 
         public static Options Parse(string[] a)
@@ -89,6 +93,7 @@ namespace TurtsMinecraftButFun.Installer
             {
                 switch (a[i])
                 {
+                    case "--lunar-pack": o.LunarPack = a[++i]; break;
                     case "--version": o.Version = a[++i]; break;
                     case "--minecraft-dir": o.MinecraftDir = a[++i]; break;
                     case "--release-dir": o.ReleaseDir = a[++i]; break;
@@ -177,7 +182,7 @@ namespace TurtsMinecraftButFun.Installer
 
         public bool Run(string minecraftVersion)
         {
-            if (!MinecraftInstalled())
+            if (opts.LunarPack == null && !MinecraftInstalled())
             {
                 log("Minecraft Java Edition isn't installed here (" + opts.MinecraftDir + "). Nothing was changed.");
                 return false;
@@ -185,10 +190,16 @@ namespace TurtsMinecraftButFun.Installer
             var targets = Targets();
             var target = minecraftVersion == null ? targets[0] : targets.FirstOrDefault(t => t.Minecraft == minecraftVersion);
             if (target == null) throw new Exception("No Turt's Minecraft But Fun release for Minecraft " + minecraftVersion);
-            log("Installing Turt's Minecraft But Fun for " + target.Label);
 
             if (!Regex.IsMatch(target.Minecraft, @"^[0-9]+(\.[0-9]+)+$"))
                 throw new InvalidDataException("Invalid Minecraft version in install.json.");
+            if (opts.LunarPack != null)
+            {
+                if (opts.ProfileOnly) throw new ArgumentException("Choose either a launcher profile or a Lunar pack.");
+                ExportLunar(target);
+                return true;
+            }
+            log("Installing Turt's Minecraft But Fun for " + target.Label);
             string instances = Path.Combine(opts.MinecraftDir, "instances");
             string current = Path.Combine(instances, target.ProfileKey);
             string legacy = Path.Combine(instances, target.LegacyKey);
@@ -213,12 +224,7 @@ namespace TurtsMinecraftButFun.Installer
             Directory.CreateDirectory(staging);
             try
             {
-                foreach (var jar in target.Mods)
-                {
-                    string dest = Path.Combine(staging, jar);
-                    if (opts.ReleaseDir != null) File.Copy(Path.Combine(opts.ReleaseDir, jar), dest);
-                    else DownloadFile(AssetUrl(jar), dest);
-                }
+                StageJars(target, staging);
 
                 var managed = Directory.GetFiles(mods, "*.jar").Where(path => Program.OwnedPrefixes.Any(prefix =>
                     Path.GetFileName(path).StartsWith(prefix + "-", StringComparison.OrdinalIgnoreCase))).ToList();
@@ -252,6 +258,70 @@ namespace TurtsMinecraftButFun.Installer
             AddProfile(target, gameDir, current);
             log("Done. Open the Minecraft Launcher, choose \"" + target.ProfileName + "\" next to the Play button, and press Play.");
             return true;
+        }
+
+        void StageJars(Target target, string staging)
+        {
+            if (target.Mods.Count == 0 || target.Mods.Distinct(StringComparer.OrdinalIgnoreCase).Count() != target.Mods.Count)
+                throw new InvalidDataException("Empty or duplicate mod list in install.json.");
+            foreach (var jar in target.Mods)
+            {
+                string dest = Path.Combine(staging, jar);
+                if (opts.ReleaseDir != null) File.Copy(Path.Combine(opts.ReleaseDir, jar), dest);
+                else DownloadFile(AssetUrl(jar), dest);
+            }
+        }
+
+        // Modrinth format v1. Bundle the release jars under overrides so importing never resolves
+        // a different version of the mods, even if a newer GitHub release has since shipped.
+        void ExportLunar(Target target)
+        {
+            string dest = Path.GetFullPath(opts.LunarPack);
+            if (!String.Equals(Path.GetExtension(dest), ".mrpack", StringComparison.OrdinalIgnoreCase))
+                throw new ArgumentException("Choose a .mrpack file for Lunar Client.");
+            string staging = Path.Combine(Path.GetDirectoryName(dest), ".lunar-" + Guid.NewGuid().ToString("N"));
+            string pack = Path.Combine(staging, "export.mrpack");
+            string version = opts.ReleaseDir == null
+                ? (string)((Dictionary<string, object>)new JavaScriptSerializer().DeserializeObject(LatestRelease()))["tag_name"]
+                : "local";
+            var index = new {
+                formatVersion = 1, game = "minecraft", name = target.ProfileName,
+                versionId = version + "-" + target.Minecraft, files = new object[0],
+                dependencies = new { minecraft = target.Minecraft, neoforge = target.NeoForge }
+            };
+            log("Creating Lunar Client pack for " + target.Label + "...");
+            Directory.CreateDirectory(staging);
+            try
+            {
+                StageJars(target, staging);
+                using (var stream = new FileStream(pack, FileMode.CreateNew, FileAccess.Write))
+                using (var zip = new ZipArchive(stream, ZipArchiveMode.Create))
+                {
+                    using (var writer = new StreamWriter(zip.CreateEntry("modrinth.index.json").Open(), new UTF8Encoding(false)))
+                        writer.Write(new JavaScriptSerializer().Serialize(index));
+                    foreach (var jar in target.Mods)
+                    {
+                        string path = Path.Combine(staging, jar);
+                        using (var source = File.OpenRead(path))
+                        using (var check = new ZipArchive(source, ZipArchiveMode.Read, true))
+                        {
+                            if (check.Entries.Count == 0) throw new InvalidDataException("Empty jar: " + jar);
+                            source.Position = 0;
+                            using (var output = zip.CreateEntry("overrides/mods/" + jar, CompressionLevel.NoCompression).Open())
+                                source.CopyTo(output);
+                        }
+                    }
+                }
+                if (File.Exists(dest)) File.Replace(pack, dest, null);
+                else File.Move(pack, dest);
+            }
+            finally
+            {
+                foreach (var file in Directory.GetFiles(staging)) File.Delete(file);
+                Directory.Delete(staging);
+            }
+            log("Saved " + dest);
+            log("Drag the .mrpack file into Lunar Client's Modpacks tab.");
         }
 
         void InstallNeoForge(Target target)
@@ -398,7 +468,7 @@ namespace TurtsMinecraftButFun.Installer
         static WebClient Client()
         {
             var c = new WebClient();
-            c.Headers[HttpRequestHeader.UserAgent] = "TurtsMinecraftButFunInstaller/1.1";
+            c.Headers[HttpRequestHeader.UserAgent] = "TurtsMinecraftButFunInstaller/1.2";
             return c;
         }
 
@@ -420,6 +490,8 @@ namespace TurtsMinecraftButFun.Installer
     sealed class MainForm : Form
     {
         readonly Options opts;
+        readonly ComboBox launcher = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 300 };
+        readonly Label hint = new Label { AutoSize = true, Padding = new Padding(0, 5, 0, 0) };
         readonly ComboBox versions = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 300 };
         readonly Button install = new Button { Text = "Install", Width = 110, Height = 30 };
         readonly TextBox output = new TextBox { Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, Dock = DockStyle.Fill };
@@ -430,13 +502,21 @@ namespace TurtsMinecraftButFun.Installer
             this.opts = opts;
             Text = "Turt's Minecraft But Fun Installer";
             Width = 620;
-            Height = 420;
+            Height = 465;
+            MinimumSize = new Size(620, 360);
             StartPosition = FormStartPosition.CenterScreen;
             Font = new Font("Segoe UI", 9.5f);
-            var top = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 48, Padding = new Padding(10, 10, 10, 0) };
-            top.Controls.Add(new Label { Text = "Minecraft version:", AutoSize = true, Padding = new Padding(0, 6, 4, 0) });
-            top.Controls.Add(versions);
-            top.Controls.Add(install);
+            var top = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, Padding = new Padding(10, 10, 10, 0), ColumnCount = 3 };
+            launcher.Items.AddRange(new object[] { "Minecraft Launcher", "Lunar Client" });
+            top.Controls.Add(new Label { Text = "Launcher", AutoSize = true, Padding = new Padding(0, 6, 4, 0) }, 0, 0);
+            top.Controls.Add(launcher, 1, 0);
+            top.Controls.Add(new Label { Text = "Minecraft version", AutoSize = true, Padding = new Padding(0, 6, 4, 0) }, 0, 1);
+            top.Controls.Add(versions, 1, 1);
+            top.Controls.Add(install, 2, 1);
+            top.Controls.Add(hint, 0, 2);
+            top.SetColumnSpan(hint, 3);
+            launcher.SelectedIndexChanged += (s, e) => UpdateChoice();
+            launcher.SelectedIndex = opts.LunarPack != null || !new Installer(opts, Log).MinecraftInstalled() ? 1 : 0;
             var body = new Panel { Dock = DockStyle.Fill, Padding = new Padding(10) };
             body.Controls.Add(output);
             Controls.Add(body);
@@ -452,17 +532,17 @@ namespace TurtsMinecraftButFun.Installer
             output.AppendText(line + Environment.NewLine);
         }
 
+        void UpdateChoice()
+        {
+            bool lunar = launcher.SelectedIndex == 1;
+            install.Text = lunar ? "Save pack" : "Install";
+            hint.Text = lunar ? "Drag the saved .mrpack into Lunar Client > Modpacks. Uses NeoForge without Lunar features."
+                              : "Close Minecraft and the Minecraft Launcher before installing.";
+        }
+
         new void Load()
         {
             var probe = new Installer(opts, Log);
-            if (!probe.MinecraftInstalled())
-            {
-                MessageBox.Show(this, "Minecraft Java Edition isn't installed on this PC (or hasn't been opened yet).\n\nNothing was changed.",
-                    "Turt's Minecraft But Fun Installer", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                Close();
-                return;
-            }
-            Log("Found Minecraft in " + opts.MinecraftDir);
             Log("Getting the latest Minecraft But Fun release...");
             new Thread(() =>
             {
@@ -475,7 +555,7 @@ namespace TurtsMinecraftButFun.Installer
                         foreach (var x in t) versions.Items.Add(x.Label);
                         versions.SelectedIndex = 0;
                         install.Enabled = true;
-                        Log("Pick a version and press Install.");
+                        Log("Choose a launcher and Minecraft version.");
                     }));
                 }
                 catch (Exception e) { Log("Couldn't reach the release: " + e.Message); }
@@ -484,29 +564,39 @@ namespace TurtsMinecraftButFun.Installer
 
         void StartInstall()
         {
-            if (Installer.LauncherRunning())
+            var target = targets[versions.SelectedIndex];
+            bool lunar = launcher.SelectedIndex == 1;
+            opts.LunarPack = null;
+            if (lunar)
             {
-                MessageBox.Show(this, "Please close the Minecraft Launcher first, then press Install again.",
-                    "Turt's Minecraft But Fun Installer", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                using (var dialog = new SaveFileDialog {
+                    Title = "Save Lunar Client modpack", Filter = "Modrinth pack (*.mrpack)|*.mrpack",
+                    FileName = target.ProfileKey + ".mrpack", DefaultExt = "mrpack", OverwritePrompt = true
+                })
+                {
+                    if (dialog.ShowDialog(this) != DialogResult.OK) return;
+                    opts.LunarPack = dialog.FileName;
+                }
+            }
+            else if (!new Installer(opts, Log).MinecraftInstalled() || Installer.LauncherRunning())
+            {
+                MessageBox.Show(this, "Open Minecraft Java Edition once, then close Minecraft and its launcher before installing.",
+                    Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-            var target = targets[versions.SelectedIndex];
-            install.Enabled = false;
-            versions.Enabled = false;
+            install.Enabled = versions.Enabled = launcher.Enabled = false;
             new Thread(() =>
             {
                 try
                 {
-                    new Installer(opts, Log).Run(target.Minecraft);
-                    BeginInvoke(new Action(() => MessageBox.Show(this,
-                        "Turt's Minecraft But Fun is installed.\n\nOpen the Minecraft Launcher, pick \"" + target.ProfileName + "\" and press Play.",
-                        "Turt's Minecraft But Fun Installer", MessageBoxButtons.OK, MessageBoxIcon.Information)));
+                    if (!new Installer(opts, Log).Run(target.Minecraft)) return;
+                    string message = lunar
+                        ? "Saved " + opts.LunarPack + "\n\nDrag this file into Lunar Client's Modpacks tab, then launch the pack."
+                        : "Turt's Minecraft But Fun is installed.\n\nOpen the Minecraft Launcher, pick \"" + target.ProfileName + "\" and press Play.";
+                    BeginInvoke(new Action(() => MessageBox.Show(this, message, Text, MessageBoxButtons.OK, MessageBoxIcon.Information)));
                 }
-                catch (Exception e)
-                {
-                    Log("Failed: " + e.Message);
-                    BeginInvoke(new Action(() => { install.Enabled = true; versions.Enabled = true; }));
-                }
+                catch (Exception e) { Log("Failed: " + e.Message); }
+                finally { BeginInvoke(new Action(() => { install.Enabled = versions.Enabled = launcher.Enabled = true; })); }
             }) { IsBackground = true }.Start();
         }
     }

@@ -77,6 +77,33 @@ Check it: `./gradlew runAutotest -Pscenario=tour -Pguns=<gun>` (hip / aim / afte
 mid-reload / third person, plus `[autotest] tour <gun>: ...` ammo bookkeeping and the catalog
 check `[autotest] catalog check: N guns, framing + lang + sounds + default attachments ok`).
 
+### Gun inspection
+
+The rebindable **Y** key starts a cosmetic gesture. `InspectPose` predicts it for the player
+holding the gun. `GunHandler` validates the action and syncs a temporary `InspectStep` to
+observers with the GeckoLib instance ID and elapsed ticks. An observer who enters range
+partway through the gesture can thus pick up at the correct point. Combat takes priority.
+
+Both ports read `assets/turtsarmory/inspect.json`. Each category has a motion track and
+cylinder feeds have a separate revolver track. `focus` is a pivot on the receiver. The first-person
+renderer moves this point through the keyed camera positions and counter-rotates the arms at
+the wrists. The third-person pose uses the same timing to move the shoulders, head and hands.
+Optional `rollDegrees` tracks turn individual parts in both views. The gesture never consumes
+ammo or starts a reload. See the [inspection scenario](DEVELOPMENT.md#gun-inspection).
+
+### Third-person reloads
+
+`GunHandler` sets a transient `ReloadStep` on the shooter for each magazine, belt,
+cylinder or shell. It uses the effective duration after mastery and attachments.
+The sync handler sends elapsed ticks so a new observer can join mid-animation.
+`ReloadView` checks the held instance and interpolates between ticks. `ReloadPose`
+animates the head, torso and arms. Flash cover takes priority.
+
+`ReloadParts` samples the existing model tracks for `reload` and `reload_empty`.
+In third person the gun follows the firing arm, so this pass ignores the first-person
+root and arm tracks. Match any new magazine timing in `ReloadPose.Swap` to the clip.
+Check both ports with the [reload scenario](DEVELOPMENT.md#third-person-reloads).
+
 ### Families (`GunFamilies`)
 
 `ar15()`, `battleRifle()`, `boltSniper()`, `dmr()`, `pistol()`, `smg()`, `pumpShotgun()`,
@@ -195,7 +222,10 @@ brass copper. Parts thinner than a cell keep one unbroken row; a bigger gun gets
 its length). Picking a blueprint lays out the
 player's materials on the table's grid (`GunsmithTableBlockEntity.select`); a full grid takes 15 s of work for a
 gun (only while someone has the tab open; the materials and progress stay in the table) and is instant for an
-attachment. The menu's buttons (clickMenuButton) pick a blueprint by index, clear the grid and switch tabs, so
+attachment. Shift-clicking an ammo blueprint or its matching output crafts as many complete
+batches as fit in the player's inventory. The server uses matching ingredients on the grid first,
+counts the slots freed by each batch and leaves other projects alone.
+The menu's buttons (clickMenuButton) pick a blueprint by index, clear the grid and switch tabs, so
 no extra packets are needed. The table itself: 3 steel / 3 leather / 3 planks.
 
 

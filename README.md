@@ -61,3 +61,38 @@ lists the exact jar filenames for each version. For multiplayer, follow the [ser
 This repository contains [the equipment module](docs/DEVELOPMENT.md) and the [Windows installer](tools/installer/).
 The [release downloads](https://github.com/Turtdle/turts-minecraft-but-fun/releases/latest) include the compiled
 Turt's Minecraft But Fun mod for both versions.
+
+## Skin credits
+
+<details>
+<summary>Sol Enclave NPCs · 23 Planet Minecraft skins</summary>
+
+Thank you to the artists who created these skins. Each link opens the original Planet Minecraft post.
+
+| Skin | Creator |
+| --- | --- |
+| [Diamond Assassin](https://www.planetminecraft.com/skin/diamond-assassin-diamond-axe-included/) | Dinothedinosaur97 |
+| [Creeper Wearing a Suit](https://www.planetminecraft.com/skin/creeper-wearing-a-suit/) | davidoff0078 |
+| [Creeper Hoodie and Headphones](https://www.planetminecraft.com/skin/cool-and-cute-dj-gamer-emo-gangsta-skater-ninja-assassin-freerunner-teen-with-cool-creeper-and-monster-hoodie-parkour-outfit-and-da-headphonesssssssssssss-boom-better-in-3d1-pls-dimund1/) | Leostereo |
+| [Rainbow Slime](https://www.planetminecraft.com/skin/rainbow-slime-275542/) | Ryeezy |
+| [Domo Girl](https://www.planetminecraft.com/skin/g-domo-girl-3/) | Sugarbun |
+| [Troll](https://www.planetminecraft.com/skin/troll-198114/) | Diablola |
+| [Awesome Guy, Hoodie, and Headphones](https://www.planetminecraft.com/skin/awesome-skin-878735/) | macdaddyps3 |
+| [Redstone Night Assassin](https://www.planetminecraft.com/skin/redstone-night-assassin-original/) | BustedVeins |
+| [Ender Warlord](https://www.planetminecraft.com/skin/ender-warlord/) | Kefka |
+| [Templar Knight](https://www.planetminecraft.com/skin/rpg-skin-templar-knight/) | Rakqoi |
+| [Templar](https://www.planetminecraft.com/skin/templar-716494/) | Leostereo |
+| [Crusader of the Moon](https://www.planetminecraft.com/skin/crusader-of-the-moon/) | Sumpumpolis |
+| [Paladin of Divinity](https://www.planetminecraft.com/skin/paladin-of-divinity-788134/) | LilFella |
+| [Heavy Knight](https://www.planetminecraft.com/skin/heavy-knight-1674910/) | NordicKnight |
+| [Paladin Suit](https://www.planetminecraft.com/skin/paladin-suit-elisecontest/) | Valerii Kim |
+| [Paladin](https://www.planetminecraft.com/skin/paladin-1785542/) | Dollars |
+| [Paladin](https://www.planetminecraft.com/skin/paladin-648304/) | LilFella |
+| [Knight](https://www.planetminecraft.com/skin/knight-1467528/) | DarkNinja887 |
+| [Nether Knight](https://www.planetminecraft.com/skin/nether-knight-971399/) | kvSketch |
+| [Dark Knight](https://www.planetminecraft.com/skin/dark-knight/) | codenamedean |
+| [Portal Guardian](https://www.planetminecraft.com/skin/portal-guardian/) | King_Of_Nether |
+| [Diamond Night Assassin](https://www.planetminecraft.com/skin/diamond-night-assassin-original/) | BustedVeins |
+| [Undead Barbarian](https://www.planetminecraft.com/skin/undead-barbarian-/) | ToeKutter |
+
+</details>

@@ -77,16 +77,17 @@ def hidden_bones(model, defaults: dict) -> set:
 GEOMETRY = ASSETS / "icon_geometry"
 
 
-def export_geometry(item_id: str) -> Path:
+def export_geometry(item_id: str, *, model=None, directory=GEOMETRY, texture=None) -> Path:
     """Writes icon_geometry/<id>.json: every face of the gun's sprite with every attachment on, shaded and
     projected exactly as `render` would, painter-sorted, each with its bone (and the bone tree). The game
     (client.GunIcons) draws the inventory icon from it at runtime, hiding the same bones GunRenderer
     hides, so the icon shows the attachments actually fitted; with the default attachments it is this
     tool's sprite."""
-    model = build.load(HERE / "guns" / f"{item_id}.py")
+    if model is None:
+        model = build.load(HERE / "guns" / f"{item_id}.py")
     view = VIEWS[kind(item_id)]
     always = {n for n in model.bones if n in ALWAYS_HIDDEN or n.startswith("flash_") or n == "muzzle_flash"}
-    faces = sprite.project(model, view, hidden=always)
+    faces = sprite.project(model, view, hidden=always, texture=texture)
     gone = model.hidden_closure(always)
     names = [n for n in model.bones if n not in gone]
     index = {n: i for i, n in enumerate(names)}
@@ -98,9 +99,9 @@ def export_geometry(item_id: str) -> Path:
         "faces": [[index[f.bone], (f.color[0] << 16) | (f.color[1] << 8) | f.color[2]]
                   + [round(v, 4) for p in f.points for v in p] for f in faces],
     }
-    GEOMETRY.mkdir(parents=True, exist_ok=True)
-    out = GEOMETRY / f"{item_id}.json"
-    out.write_text(json.dumps(data, separators=(",", ":")))
+    directory.mkdir(parents=True, exist_ok=True)
+    out = directory / f"{item_id}.json"
+    out.write_text(json.dumps(data, separators=(",", ":")), newline="\n")
     return out
 
 

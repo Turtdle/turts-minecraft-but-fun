@@ -11,8 +11,12 @@ import com.modernarmory.attachment.AttachmentType;
 import com.modernarmory.attachment.GunAttachments;
 import com.modernarmory.attachment.GunStats;
 import com.modernarmory.client.ClientState;
+import com.modernarmory.client.GunFinishTexture;
+import com.modernarmory.client.InspectPose;
+import com.modernarmory.client.ReloadView;
 import com.modernarmory.gun.GunParts;
 import com.modernarmory.gun.PartVisibility;
+import com.modernarmory.item.GunAnimations;
 import com.modernarmory.item.GunItem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -20,6 +24,7 @@ import com.mojang.math.Axis;
 
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.cache.object.GeoBone;
@@ -30,8 +35,31 @@ import software.bernie.geckolib.model.DefaultedItemGeoModel;
  * and the {@code muzzle_flash} locator gets a brief flash in first person after each shot.
  */
 public class GunRenderer extends ArmedItemRenderer<GunItem> {
+    private final ReloadParts reloadParts;
+    private ReloadParts.Frame reloadFrame;
+    private InspectPose.Frame inspectFrame;
+    private JamVines.Frame vines;
+
     public GunRenderer(GunItem gun) {
         super(new DefaultedItemGeoModel<>(ModernArmory.id(gun.modelId())));
+        reloadParts = new ReloadParts(gun.modelId());
+    }
+
+    @Override
+    public ResourceLocation getTextureLocation(GunItem gun) {
+        if (currentItemStack == null) return super.getTextureLocation(gun);
+        String path = GunFinishTexture.path(currentItemStack, gun.modelId());
+        return path.equals(gun.modelId()) ? super.getTextureLocation(gun) : ModernArmory.id("textures/item/" + path + ".png");
+    }
+
+    private boolean reloadTriggered(GunItem gun) {
+        if (!GunAnimations.hasId(currentItemStack)) return false;
+        var manager = gun.getAnimatableInstanceCache().getManagerForId(getInstanceId(gun));
+        var controller = manager.getAnimationControllers().get(GunAnimations.ACTIONS);
+        var trigger = controller == null ? null : controller.getTriggeredAnimation();
+        if (trigger == null || trigger.getStageCount() == 0) return false;
+        String name = trigger.getAnimationStages().getFirst().animationName();
+        return GunAnimations.RELOAD.equals(name) || GunAnimations.RELOAD_EMPTY.equals(name);
     }
 
     /** Which locator the muzzle flash comes from this frame; null = suppressed (no flash). */
@@ -59,6 +87,12 @@ public class GunRenderer extends ArmedItemRenderer<GunItem> {
     public void preRender(PoseStack poseStack, GunItem animatable, BakedGeoModel model, MultiBufferSource bufferSource,
                           VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int colour) {
         if (!isReRender && currentItemStack != null) {
+            int shooter = isThirdPerson() ? ReloadView.entityId(currentItemStack) : -1;
+            var owner = isFirstPerson() ? net.minecraft.client.Minecraft.getInstance().player : JamVines.owner(shooter);
+            inspectFrame = InspectPose.frame(animatable, currentItemStack, partialTick, owner, isFirstPerson());
+            vines = JamVines.frame(animatable.modelId(), owner, partialTick);
+            reloadFrame = isThirdPerson() ? reloadParts.frame(currentItemStack, shooter,
+                    partialTick, reloadTriggered(animatable)) : null;
             GunStats stats = GunStats.of(animatable, currentItemStack);
             GunAttachments atts = stats.attachments();
             Set<String> fitted = GunParts.fitted(animatable, atts);
@@ -82,13 +116,52 @@ public class GunRenderer extends ArmedItemRenderer<GunItem> {
     public void renderRecursively(PoseStack poseStack, GunItem animatable, GeoBone bone, RenderType renderType,
                                   MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick,
                                   int packedLight, int packedOverlay, int colour) {
-        super.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender, partialTick,
-                packedLight, packedOverlay, colour);
+        boolean inspect = inspectFrame != null && inspectFrame.affects(bone.getName());
+        if (inspect || (reloadFrame != null && !isReRender && isThirdPerson() && reloadFrame.affects(bone.getName()))) {
+            // GeckoLib 4 reuses the bone across players and perspectives. Limit the override
+            // to this subtree so a first-person draw sees exactly the original controller pose.
+            float x = bone.getPosX(), y = bone.getPosY(), z = bone.getPosZ();
+            float rx = bone.getRotX(), ry = bone.getRotY(), rz = bone.getRotZ();
+            boolean moved = bone.hasPositionChanged(), rotated = bone.hasRotationChanged(), scaled = bone.hasScaleChanged();
+            try {
+                if (inspect) {
+                    var pos = inspectFrame.offset(bone.getName());
+                    var rot = inspectFrame.rotation(bone.getName(), rx, ry, rz);
+                    bone.updatePosition(-pos.x, pos.y, pos.z);
+                    bone.updateRotation(rot.x, rot.y, rot.z);
+                } else reloadFrame.apply(bone.getName(), bone::updatePosition, bone::updateRotation);
+                super.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender, partialTick,
+                        packedLight, packedOverlay, colour);
+                if (!armPass && !isReRender && vines != null && bone.getName().equals("root"))
+                    renderVines(poseStack, bone, bufferSource, packedLight, packedOverlay);
+            } finally {
+                bone.updatePosition(x, y, z);
+                bone.updateRotation(rx, ry, rz);
+                bone.resetStateChanges();
+                if (moved) bone.markPositionAsChanged();
+                if (rotated) bone.markRotationAsChanged();
+                if (scaled) bone.markScaleAsChanged();
+            }
+        } else {
+            super.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender, partialTick,
+                    packedLight, packedOverlay, colour);
+            if (!armPass && !isReRender && vines != null && bone.getName().equals("root"))
+                renderVines(poseStack, bone, bufferSource, packedLight, packedOverlay);
+        }
         if (!armPass && !isReRender && isFirstPerson() && bone.getName().equals(flashBone)) {
             float age = ClientState.secondsSinceShot();
             if (age < 0.045f) renderMuzzleFlash(poseStack, bufferSource, bone, age);
         }
         if (!armPass && !isReRender && laserOn && (isFirstPerson() || isThirdPerson()) && bone.getName().equals("beam_laser")) renderLaserBeam(poseStack, bufferSource, bone);
+    }
+
+    /** The wrap must follow the inspected root before its temporary transform is restored. */
+    private void renderVines(PoseStack poseStack, GeoBone bone, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
+        poseStack.pushPose();
+        software.bernie.geckolib.util.RenderUtil.prepMatrixForBone(poseStack, bone);
+        var type = RenderType.entityTranslucent(net.minecraft.resources.ResourceLocation.parse("minecraft:textures/block/white_concrete.png"));
+        vines.draw(poseStack.last(), bufferSource.getBuffer(type), packedLight, packedOverlay);
+        poseStack.popPose();
     }
 
     /** AN/PEQ-15 visible laser: a thin red beam fading out ahead of the emitter (the dot is a particle). */

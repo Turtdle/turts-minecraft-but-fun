@@ -1,0 +1,77 @@
+{
+  "_note": "Ticks for growth and withering. Each family specifies winding pitch, root radius in model pixels, direction and branch coverage. Palette is four bark tones, three moss tones, dry wood.",
+  "grow": 15,
+  "unwind": 15,
+  "colors": [
+    "372219",
+    "63402c",
+    "915535",
+    "be8252",
+    "364d17",
+    "638b25",
+    "afcc43",
+    "534339"
+  ],
+  "wraps": {
+    "pistol": [
+      2.75,
+      0.256,
+      1,
+      0.8
+    ],
+    "revolver": [
+      3.4,
+      0.303,
+      -1,
+      0.97
+    ],
+    "compact": [
+      3.45,
+      0.316,
+      1,
+      0.6
+    ],
+    "rifle": [
+      4.65,
+      0.334,
+      1,
+      0.54
+    ],
+    "bullpup": [
+      4.05,
+      0.343,
+      -1,
+      0.67
+    ],
+    "shotgun": [
+      5.5,
+      0.36,
+      -1,
+      0.89
+    ],
+    "drum": [
+      4.6,
+      0.365,
+      1,
+      0.57
+    ],
+    "belt": [
+      5.25,
+      0.411,
+      1,
+      0.45
+    ],
+    "marksman": [
+      5.35,
+      0.311,
+      -1,
+      0.62
+    ],
+    "sniper": [
+      6.6,
+      0.305,
+      1,
+      0.44
+    ]
+  }
+}

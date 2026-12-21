@@ -5,6 +5,18 @@
       "name": "TURTSARMORY_FLASHED",
       "constructor": "(ZZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
       "parameters": {"class": "com/modernarmory/client/FlashCover", "field": "ARM_POSE"}
+    },
+    {
+      "enum": "net/minecraft/client/model/HumanoidModel$ArmPose",
+      "name": "TURTSARMORY_RELOADING",
+      "constructor": "(ZZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
+      "parameters": {"class": "com/modernarmory/client/ReloadPose", "field": "ARM_POSE"}
+    },
+    {
+      "enum": "net/minecraft/client/model/HumanoidModel$ArmPose",
+      "name": "TURTSARMORY_INSPECTING",
+      "constructor": "(ZZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
+      "parameters": {"class": "com/modernarmory/client/InspectPose", "field": "ARM_POSE"}
     }
   ]
 }

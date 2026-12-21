@@ -94,12 +94,24 @@ public class GunsmithCraftMenu extends AbstractContainerMenu {
         return items.getItem(GunsmithTableBlockEntity.OUTPUT);
     }
 
+    public static int recipeButton(int index, boolean shift) {
+        var b = GunsmithingRecipes.get(index);
+        return shift && b != null && b.ammo() ? BUTTON_ATTACHMENTS + 1 + index : index;
+    }
+
     @Override
     public boolean clickMenuButton(Player player, int id) {
         if (table == null) return false;
         if (id == BUTTON_CLEAR) table.clear(player);
         else if (id == BUTTON_ATTACHMENTS) access.execute((level, pos) -> GunsmithTableBlock.openAttachments(player, level, pos));
-        else table.select(id, player);
+        else if (id > BUTTON_ATTACHMENTS) {
+            int index = id - BUTTON_ATTACHMENTS - 1;
+            var b = GunsmithingRecipes.get(index);
+            if (b == null || !b.ammo()) return false;
+            if (output().isEmpty()) table.makeAllAmmo(index, player);
+            else if (index == recipeIndex() && ItemStack.isSameItemSameComponents(output(),b.resultStack()))
+                quickMoveStack(player, OUTPUT_SLOT);
+        } else table.select(id, player);
         return true;
     }
 
@@ -118,6 +130,9 @@ public class GunsmithCraftMenu extends AbstractContainerMenu {
         }
         if (stack.isEmpty()) slot.set(ItemStack.EMPTY);
         else slot.setChanged();
+        if (table != null && index == OUTPUT_SLOT && stack.isEmpty() && blueprint() != null
+                && blueprint().ammo() && ItemStack.isSameItemSameComponents(copy,blueprint().resultStack()))
+            table.makeAllAmmo(recipeIndex(), player);
         return copy;
     }
 

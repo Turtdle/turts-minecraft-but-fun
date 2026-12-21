@@ -94,7 +94,16 @@ public class GunItem extends Item implements GeoItem {
     /** Lang entry if there is one, else the catalog's English name. */
     @Override
     public Component getName(ItemStack stack) {
-        return Component.translatableWithFallback(getDescriptionId() /* 26.x: no per-stack variant */, definition.displayName());
+        var name = Component.translatableWithFallback(getDescriptionId() /* 26.x: no per-stack variant */, definition.displayName());
+        String finish = com.modernarmory.gun.GunSkins.id(stack);
+        if (!finish.isEmpty()) name.append(" | ").append(Component.translatable("skin.turtsarmory." + finish));
+        int number = com.modernarmory.gun.GunSkins.pattern(stack);
+        if (number > 0) {
+            name.append(" #" + number);
+            String gem = com.modernarmory.gun.GunSkins.gem(stack);
+            if (!gem.isEmpty()) name.append(" | ").append(Component.translatable("skin.turtsarmory." + gem));
+        }
+        return name;
     }
 
     // ---- per-stack state ----------------------------------------------

@@ -8,6 +8,7 @@ import java.util.function.BiConsumer;
 import org.joml.Matrix4f;
 import org.jspecify.annotations.Nullable;
 
+import com.geckolib.animatable.GeoItem;
 import com.geckolib.cache.model.GeoBone;
 import com.geckolib.constant.dataticket.DataTicket;
 import com.geckolib.model.DefaultedItemGeoModel;
@@ -23,13 +24,21 @@ import com.modernarmory.attachment.AttachmentType;
 import com.modernarmory.attachment.GunAttachments;
 import com.modernarmory.attachment.GunStats;
 import com.modernarmory.client.ClientState;
+import com.modernarmory.client.GunFinishTexture;
+import com.modernarmory.client.InspectPose;
+import com.modernarmory.client.ReloadView;
 import com.modernarmory.gun.PartVisibility;
+import com.modernarmory.item.GunAnimations;
 import com.modernarmory.item.GunItem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * Renders a gun (GeckoLib 5). First-person arms come from {@link ArmedItemRenderer} / {@link ArmSkinLayer}.
@@ -51,15 +60,55 @@ public class GunRenderer extends ArmedItemRenderer<GunItem> {
                   Map<String, PartVisibility> parts) {}
 
     static final DataTicket<Fitted> FITTED = DataTicket.create("turtsarmory_fitted", Fitted.class);
+    private static final DataTicket<Identifier> FINISH = DataTicket.create("turtsarmory_gun_finish", Identifier.class);
+    private static final DataTicket<JamVines.Frame> VINES = DataTicket.create("turtsarmory_jam_vines", JamVines.Frame.class);
+    private static final DataTicket<ReloadParts.Frame> RELOAD = DataTicket.create("turtsarmory_reload_parts", ReloadParts.Frame.class);
+    private static final DataTicket<InspectPose.Frame> INSPECT = DataTicket.create("turtsarmory_inspect", InspectPose.Frame.class);
+    private final ReloadParts reloadParts;
 
     public GunRenderer(GunItem gun) {
         super(new DefaultedItemGeoModel<>(ModernArmory.id(gun.modelId())));
+        reloadParts = new ReloadParts(gun.modelId());
         withRenderLayer(new FlashAndLaserLayer(this));
+    }
+
+    @Override
+    public Identifier getTextureLocation(GeoRenderState renderState) {
+        Identifier finish = renderState.getGeckolibData(FINISH);
+        return finish == null ? super.getTextureLocation(renderState) : finish;
+    }
+
+    private static boolean reloadTriggered(GunItem gun, ItemStack stack) {
+        if (!GunAnimations.hasId(stack)) return false;
+        var manager = gun.getAnimatableInstanceCache().getManagerForId(GeoItem.getId(stack));
+        var controller = manager.getAnimationControllers().get(GunAnimations.ACTIONS);
+        return controller != null && (controller.isTriggeredAnimation(GunAnimations.RELOAD)
+                || controller.isTriggeredAnimation(GunAnimations.RELOAD_EMPTY));
     }
 
     @Override
     public void addRenderData(GunItem gun, @Nullable RenderData data, GeoRenderState renderState, float partialTick) {
         if (data == null) return;
+        // The renderer is shared. Keep this stack's finish frame on its own render state.
+        String path = GunFinishTexture.path(data.itemStack(), gun.modelId());
+        if (!path.equals(gun.modelId())) {
+            renderState.addGeckolibData(FINISH, ModernArmory.id("textures/item/" + path + ".png"));
+        }
+        var context = data.renderPerspective();
+        boolean first = context == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND || context == ItemDisplayContext.FIRST_PERSON_LEFT_HAND;
+        boolean third = context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND;
+        var owner = first ? net.minecraft.client.Minecraft.getInstance().player :
+                !third ? null : data.itemOwner() != null && data.itemOwner().asLivingEntity() instanceof Player player
+                ? player : JamVines.owner(ReloadView.entityId(data.itemStack()));
+        var vines = JamVines.frame(gun.modelId(), owner, partialTick);
+        if (vines != null) renderState.addGeckolibData(VINES, vines);
+        var inspect = InspectPose.frame(gun, data.itemStack(), partialTick, owner, first);
+        if (inspect != null) renderState.addGeckolibData(INSPECT, inspect);
+        if (third) {
+            int shooter = owner == null ? -1 : owner.getId();
+            var frame = reloadParts.frame(data.itemStack(), shooter, partialTick, reloadTriggered(gun, data.itemStack()));
+            if (frame != null) renderState.addGeckolibData(RELOAD, frame);
+        }
         GunStats stats = GunStats.of(gun, data.itemStack());
         GunAttachments atts = stats.attachments();
         Set<String> ids = new HashSet<>();
@@ -84,8 +133,21 @@ public class GunRenderer extends ArmedItemRenderer<GunItem> {
         Fitted fitted = renderPassInfo.getGeckolibData(FITTED);
         if (fitted == null) return;
         boolean firstPerson = isFirstPerson(renderPassInfo.renderState());
+        var frame = renderPassInfo.getGeckolibData(RELOAD);
+        var inspect = renderPassInfo.getGeckolibData(INSPECT);
         for (GeoBone bone : renderPassInfo.model().boneLookup().get().values()) {
+            if (inspect != null && inspect.affects(bone.name())) {
+                var snapshot = snapshots.get(bone);
+                var pos = inspect.offset(bone.name());
+                var rot = inspect.rotation(bone.name(), bone.baseRotX(), bone.baseRotY(), bone.baseRotZ());
+                snapshot.setTranslation(-pos.x, pos.y, pos.z);
+                snapshot.setRotation(rot.x - bone.baseRotX(), rot.y - bone.baseRotY(), rot.z - bone.baseRotZ());
+            }
             if (isArmBone(bone)) continue;
+            if (frame != null && frame.affects(bone.name())) {
+                var snapshot = snapshots.get(bone);
+                frame.apply(bone.name(), snapshot::setTranslation, snapshot::setRotation);
+            }
             // the same rule as the inventory icon (GunIcons)
             boolean hide = Boolean.TRUE.equals(com.modernarmory.gun.GunParts.hidden(bone.name(), fitted.parts(), fitted.ids(),
                     fitted.slots(), firstPerson));
@@ -124,6 +186,13 @@ public class GunRenderer extends ArmedItemRenderer<GunItem> {
         public void addPerBoneRender(RenderPassInfo<GeoRenderState> renderPassInfo,
                                      BiConsumer<GeoBone, PerBoneRender<GeoRenderState>> consumer) {
             boolean firstPerson = isFirstPerson(renderPassInfo.renderState());
+            var vines = renderPassInfo.getGeckolibData(VINES);
+            if (vines != null) {
+                var type = RenderTypes.entityTranslucent(net.minecraft.resources.Identifier.parse("minecraft:textures/block/white_concrete.png"));
+                renderPassInfo.model().getBone("root").ifPresent(bone -> consumer.accept(bone,
+                        (info, b, tasks) -> tasks.submitCustomGeometry(info.poseStack(), type,
+                                (pose, buffer) -> vines.draw(pose, buffer, info.packedLight(), info.packedOverlay()))));
+            }
             // AN/PEQ-15 visible laser: a thin red beam fading out ahead of the emitter (first and third person)
             if (laserOn(renderPassInfo) && (firstPerson || isThirdPerson(renderPassInfo.renderState()))) {
                 float len = firstPerson ? 3.0f : 6.0f;

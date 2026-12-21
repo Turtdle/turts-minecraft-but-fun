@@ -32,6 +32,10 @@ public record Blueprint(String id, Supplier<? extends Item> result, int ticks, i
         return cells[index];
     }
 
+    public boolean ammo() {
+        return ticks == 0 && result.get() instanceof com.modernarmory.item.AmmoItem;
+    }
+
     public ItemStack resultStack() {
         return new ItemStack(result.get(), count);
     }

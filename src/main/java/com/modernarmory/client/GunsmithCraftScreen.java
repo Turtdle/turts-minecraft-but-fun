@@ -100,7 +100,7 @@ public class GunsmithCraftScreen extends net.minecraft.client.gui.screens.invent
         }
         int r = recipeAt(mx, my);
         if (r >= 0 && button == 0) {
-            press(r);
+            press(GunsmithCraftMenu.recipeButton(r, hasShiftDown()));
             return true;
         }
         if (overBar(mx, my)) {
@@ -318,7 +318,8 @@ public class GunsmithCraftScreen extends net.minecraft.client.gui.screens.invent
             tip.add(Component.literal(b.count() > 1 ? made + ", " + b.count() + " at a time" : made).withStyle(ChatFormatting.GRAY));
             for (Map.Entry<Character, Integer> e : b.counts().entrySet())
                 tip.add(Component.literal(e.getValue() + " x ").append(name(e.getKey(), b.key().get(e.getKey()))).withStyle(ChatFormatting.DARK_GRAY));
-            tip.add(Component.literal("Click to lay out your materials").withStyle(ChatFormatting.YELLOW));
+            tip.add(Component.literal(b.ammo() ? "Shift-click to craft all" : "Click to lay out your materials")
+                    .withStyle(ChatFormatting.YELLOW));
             g.renderComponentTooltip(font, tip, mx, my);
             return;
         }

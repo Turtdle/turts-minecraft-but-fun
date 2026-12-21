@@ -11,6 +11,7 @@ import com.modernarmory.ModernArmory;
 import com.modernarmory.attachment.GunAttachments;
 import com.modernarmory.attachment.GunStats;
 import com.modernarmory.gun.GunParts;
+import com.modernarmory.gun.GunSkins;
 import com.modernarmory.item.GunItem;
 import com.mojang.blaze3d.platform.NativeImage;
 
@@ -44,7 +45,11 @@ public final class GunIcons {
 
     /** The icon texture for {@code stack}: its loadout's painted sprite, or the shipped sprite if the gun has no geometry. */
     public static Identifier texture(GunItem gun, ItemStack stack) {
-        String model = gun.modelId();
+        // Icons use a single painted frame even when the held finish is animated.
+        String skin = GunSkins.id(stack);
+        String gem = GunSkins.gem(stack);
+        String variant = gem.isEmpty() ? skin : skin + "_" + gem;
+        String model = skin.isEmpty() ? gun.modelId() : "skins/" + variant + "/" + gun.modelId();
         GunIconPainter.Geometry g = geometry(model);
         if (g == null) return ModernArmory.id("textures/item/icon/" + model + ".png");
         GunAttachments atts = GunStats.of(gun, stack).attachments();
@@ -94,6 +99,7 @@ public final class GunIcons {
 
     /** Forget cached geometry and textures (resources reloaded). */
     public static void clear() {
+        GunFinishTexture.clear();
         GEOMETRY.clear();
         TEXTURES.values().forEach(id -> Minecraft.getInstance().getTextureManager().release(id));
         TEXTURES.clear();

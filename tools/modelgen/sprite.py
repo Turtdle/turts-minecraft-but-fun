@@ -33,12 +33,14 @@ class Face:
     points: list                # 4 x (x, y), +y up
 
 
-def project(model: "ag.Model", view: View, hidden=None, pose=None) -> list:
+def project(model: "ag.Model", view: View, hidden=None, pose=None, *, texture=None) -> list:
     """The model's faces that face the camera, shaded and projected, painter-sorted far to near.
     The game draws gun icons from this list too (item_icons.py --geometry; client.GunIcons), hiding the
     bones of attachments that aren't fitted, so it must stay the one place faces are shaded."""
-    tw, th = model._pack()
-    tex = model._paint(tw, th)
+    tex = texture
+    if tex is None:
+        tw, th = model._pack()
+        tex = model._paint(tw, th)
     d = ag._norm(view.direction)
     right = ag._norm(ag._cross(d, (0, 1, 0)))
     up = ag._cross(right, d)

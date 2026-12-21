@@ -101,6 +101,61 @@ public class GunsmithTableBlockEntity extends BlockEntity {
         setChanged();
     }
 
+    /** Use complete batches only. Check the bag after consumption, since a last ingredient can free a slot. */
+    void makeAllAmmo(int index, Player player) {
+        Blueprint b = GunsmithingRecipes.get(index);
+        if (b == null || !b.ammo() || b.count() <= 0 || !items.getItem(OUTPUT).isEmpty()) return;
+        int[] cells = java.util.stream.IntStream.range(0, Blueprint.CELLS).filter(i -> b.ingredient(i)!=null).toArray();
+        if (cells.length == 0) return;
+        if (index != recipe) {
+            // Never spill a previous project's materials or cancel its timer on a bulk click.
+            for (int i=0; i<Blueprint.CELLS; i++) if (!items.getItem(i).isEmpty()) {
+                player.displayClientMessage(net.minecraft.network.chat.Component.literal("Clear the current project first."),true);
+                return;
+            }
+            recipe = index;
+            progress = 0;
+            setChanged();
+        }
+
+        var inv = player.getInventory();
+        var bag = inv.items;
+        var rounds = b.resultStack();
+        int[] used = new int[bag.size()];
+        while (true) {
+            java.util.Arrays.fill(used, 0);
+            for (int cell : cells) {
+                Ingredient want = b.ingredient(cell);
+                ItemStack laid = items.getItem(cell);
+                if (!laid.isEmpty()) {
+                    if (!want.test(laid)) return;
+                    continue;
+                }
+                int slot = 0;
+                while (slot < bag.size()) {
+                    var stack = bag.get(slot);
+                    if (stack.getCount() > used[slot] && want.test(stack)) break;
+                    slot++;
+                }
+                if (slot == bag.size()) return;
+                used[slot]++;
+            }
+            int room = 0;
+            for (int i=0; i<bag.size() && room<b.count(); i++) {
+                ItemStack stack = bag.get(i);
+                if (stack.getCount()==used[i]) room += inv.getMaxStackSize(rounds);
+                else if (ItemStack.isSameItemSameComponents(stack,rounds))
+                    room += inv.getMaxStackSize(rounds)-stack.getCount();
+            }
+            if (room < b.count()) return;
+
+            for (int cell : cells) if (!items.getItem(cell).isEmpty()) items.removeItem(cell,1);
+            for (int i=0; i<used.length; i++) if (used[i]>0) inv.removeItem(i,used[i]);
+            inv.add(rounds.copy());
+            inv.setChanged();
+        }
+    }
+
     /** Hands everything on the grid back to the player; the blueprint stays picked, its progress starts over. */
     public void clear(Player player) {
         returnGrid(player);

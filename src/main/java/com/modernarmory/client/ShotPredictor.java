@@ -9,6 +9,7 @@ import com.modernarmory.gun.SoundSet;
 import com.modernarmory.gun.TriggerState;
 import com.modernarmory.item.GunAnimations;
 import com.modernarmory.item.GunItem;
+import com.modernarmory.registry.ModPlayerData;
 import com.modernarmory.network.GunAnimPayload;
 import com.modernarmory.network.GunStatePayload;
 import com.modernarmory.network.ShootPayload;
@@ -120,6 +121,12 @@ public final class ShotPredictor {
         boolean pressed = (held && !prevHeld) || click;
         boolean tap = pressed && !held; // pressed and let go within the tick: one round
         prevHeld = held;
+        if (ModPlayerData.jammed(p)) {
+            trigger.stopBurst();
+            if (pressed) ClientState.playOwnSound(ModSounds.DRY_FIRE.get(), 1.0f, 1.0f, 0f);
+            cooldown = Math.max(0, cooldown - TICK);
+            return;
+        }
         if (reloadWait > 0 || drawLeft > 0 || (reloading && !(pressed && interruptible))) {
             if (!held) trigger.stopBurst();
             cooldown = Math.max(0, cooldown - TICK);
@@ -250,6 +257,10 @@ public final class ShotPredictor {
     /** Whether this is one of our predicted bullets (a client-only entity) rather than one the server sent. */
     public static boolean isPredicted(Entity e) {
         return e.getId() < 0;
+    }
+
+    static boolean canInspect() {
+        return drawLeft == 0 && reloadWait == 0 && !reloading && cooldown <= 0;
     }
 
     /** For tests: ticks until the gun just pulled out is cocked. */

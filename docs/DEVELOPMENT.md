@@ -86,6 +86,34 @@ cd versions/26.3
 ./gradlew runAutotest      # same script -> versions/26.3/runs/autotest/screenshots/autotest_*.png
 ```
 
+## Gun inspection
+
+Press **Y** with a gun drawn. Rebind **Inspect gun** in Controls. Aiming, firing, reloading,
+switching fire mode, opening a screen or putting the gun away ends the gesture. Pressing the
+key during a draw or reload does nothing.
+
+Run `./gradlew runAutotest -Pscenario=inspect` from each port. The full catalog run records
+both sides of each gun and a frame per tick for one example of each movement. For a shorter
+capture, add `-Pguns=ak47,anaconda,awm`. Lists of up to eight guns record every frame.
+Check the final `[inspect]` result, including input priority, ammo, a left-handed hold, switching
+slots and a simulated observer joining midway. Inspect the 20 Hz `autotest_inspect_*` frames
+under `runs/autotest/screenshots/`. The `side` sequence shows the avatar.
+
+Keep normal first-person arm length, reach and weapon scale. A large gun can extend beyond the
+screen. Keep the grip and inspected detail clear as it turns and the support hand moves.
+
+## Third-person reloads
+
+Run `./gradlew runAutotest -Pscenario=reload_pose` in each port to exercise the gun catalog.
+For a short preview use `-Pguns=m4,m590,anaconda,m249`. Lists of up to six guns save a frame
+per tick in `runs/autotest/screenshots/autotest_reload_pose_<id>_NNN.png` at 20 ticks per second.
+The full run captures six examples and saves one mid-reload frame for each remaining gun.
+
+Look for the final `[reload_pose]` check count and any `Using standard item animation`
+warnings. The checks cover progress, feed steps, reload completion, cancellation and
+left-handed use. The late-tracking check sends the current step through its sync handler
+to a simulated remote player. Review the frames for hand contact and the return to aiming.
+
 ## Multiplayer test
 
 `./gradlew runServer` starts a dedicated server in `run/` (in `versions/26.3/run/` for 26.3). For the scripted

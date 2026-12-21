@@ -23,6 +23,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 
@@ -95,23 +96,44 @@ final class AutoTestGunsmithing {
         });
         at(t0 + 396, () -> shot("gunsmith_red_dot"));
         at(t0 + 398, () -> takeOutput());
+        at(t0 + 399, () -> onServer(sp -> {
+            var inv=sp.getInventory();
+            inv.clearContent();
+            inv.setItem(0,new ItemStack(Items.WHEAT_SEEDS,3));
+            inv.setItem(1,new ItemStack(Items.REDSTONE,4));
+            inv.setItem(2,new ItemStack(Items.COPPER_INGOT,5));
+        }));
         at(t0 + 400, () -> press(GunsmithingRecipes.indexOf("ammo_556")));
         at(t0 + 406, () -> {
             ItemStack out = menu() == null ? ItemStack.EMPTY : menu().output();
             check("a seed, redstone and copper make 8 rounds of 5.56", out.getItem() == item("ammo_556") && out.getCount() == 8, out.toString());
             shot("gunsmith_ammo");
-            takeOutput();                                       // the 8 rounds into the inventory...
-            cmd("give @s turtsarmory:ammo_556 991");           // ... + 991 = 999: one full stack
+            takeOutput();
+            cmd("give @s turtsarmory:ammo_556 975"); // 3 batches plus 975 fills one stack
             cmd("setblock 2 -60 -2 minecraft:chest");
         });
         at(t0 + 407, () -> onServer(AutoTestGunsmithing::checkBigStacks));
-        at(t0 + 408, () -> press(GunsmithCraftMenu.BUTTON_ATTACHMENTS));
-        at(t0 + 414, () -> {
+        at(t0 + 408, () -> onServer(sp -> {
+            var inv=sp.getInventory();
+            check("output shift uses only complete batches",inv.countItem(item("ammo_556"))==999
+                    && inv.countItem(Items.WHEAT_SEEDS)==0 && inv.countItem(Items.REDSTONE)==1
+                    && inv.countItem(Items.COPPER_INGOT)==2,inv.countItem(item("ammo_556"))+" rounds");
+            inv.clearContent();
+            for (int i=0;i<3;i++) {
+                inv.setItem(i,new ItemStack(Items.WHEAT_SEEDS,64));
+                inv.setItem(i+3,new ItemStack(Items.REDSTONE,64));
+                inv.setItem(i+6,new ItemStack(Items.COPPER_INGOT,64));
+            }
+        }));
+        at(t0 + 409, () -> press(GunsmithCraftMenu.recipeButton(GunsmithingRecipes.indexOf("ammo_556"),true)));
+        at(t0 + 412, () -> onServer(AutoTestGunsmithing::checkBulk));
+        at(t0 + 413, () -> press(GunsmithCraftMenu.BUTTON_ATTACHMENTS));
+        at(t0 + 418, () -> {
             check("the Attachments tab opens", AutoTest.mc().player.containerMenu instanceof GunsmithMenu, "");
             shot("gunsmith_attachments_tab");
         });
-        at(t0 + 416, () -> press(GunsmithMenu.BUTTON_CRAFT));
-        at(t0 + 422, () -> {
+        at(t0 + 420, () -> press(GunsmithMenu.BUTTON_CRAFT));
+        at(t0 + 426, () -> {
             check("and back to Craft", menu() != null, "");
             AutoTest.mc().player.closeContainer();
             long passed = results.stream().filter(r -> r.endsWith("PASS")).count();
@@ -162,6 +184,35 @@ final class AutoTestGunsmithing {
         check("a stack of 999 survives saving", back == 999, "saved and loaded: " + back);
         check("other items still stop at 64", new ItemStack(net.minecraft.world.item.Items.DIRT, 1).getMaxStackSize() == 64
                 && sp.getInventory().getMaxStackSize(new ItemStack(net.minecraft.world.item.Items.DIRT)) == 64, "");
+    }
+
+    private static void checkBulk(ServerPlayer sp) {
+        var inv=sp.getInventory();
+        var m=(GunsmithCraftMenu)sp.containerMenu;
+        check("recipe shift makes multiple full stacks",inv.countItem(item("ammo_556"))==1536
+                && m.output().isEmpty() && empty(m),inv.countItem(item("ammo_556"))+" rounds");
+        int index=GunsmithingRecipes.indexOf("ammo_556");
+        int bulk=GunsmithCraftMenu.recipeButton(index,true);
+        for(int i=0;i<36;i++) inv.setItem(i,new ItemStack(Items.DIRT,64));
+        inv.setItem(0,new ItemStack(Items.WHEAT_SEEDS,3));
+        inv.setItem(1,new ItemStack(Items.REDSTONE,3));
+        inv.setItem(2,new ItemStack(Items.COPPER_INGOT,3));
+        inv.setItem(3,new ItemStack(item("ammo_556"),990));
+        m.clickMenuButton(sp,bulk);
+        check("one fitting batch leaves two sets of ingredients",inv.countItem(item("ammo_556"))==998
+                && inv.countItem(Items.WHEAT_SEEDS)==2 && inv.countItem(Items.REDSTONE)==2
+                && inv.countItem(Items.COPPER_INGOT)==2 && empty(m),inv.countItem(item("ammo_556"))+" rounds");
+        inv.clearContent();
+        inv.setItem(0,new ItemStack(Items.WHEAT_SEEDS,2));
+        m.clickMenuButton(sp,index);
+        inv.setItem(1,new ItemStack(Items.REDSTONE,2));
+        inv.setItem(2,new ItemStack(Items.COPPER_INGOT,2));
+        m.clickMenuButton(sp,bulk);
+        check("bulk uses previously laid ingredients once",inv.countItem(item("ammo_556"))==16
+                && empty(m) && m.output().isEmpty(),inv.countItem(item("ammo_556"))+" rounds");
+        int gun=GunsmithingRecipes.indexOf("m4");
+        check("shift does not bypass gun timers",GunsmithCraftMenu.recipeButton(gun,true)==gun
+                && !m.clickMenuButton(sp,GunsmithCraftMenu.BUTTON_ATTACHMENTS+1+gun),"");
     }
 
     private static GunsmithCraftMenu menu() {

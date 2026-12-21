@@ -7,7 +7,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-/** Client -> server: reload / switch fire mode (see GunHandler.ACTION_*). */
+/** Client -> server: reload / switch fire mode / inspect (see GunHandler.ACTION_*). */
 public record GunActionPayload(int action) implements CustomPacketPayload {
     public static final Type<GunActionPayload> TYPE = new Type<>(ModernArmory.id("gun_action"));
     public static final StreamCodec<ByteBuf, GunActionPayload> STREAM_CODEC =

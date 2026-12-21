@@ -53,9 +53,12 @@ import net.neoforged.neoforge.common.NeoForge;
 public final class AutoTest {
     private static final boolean ENABLED = Boolean.getBoolean("modernarmory.autotest");
     private static final Map<String, Runnable> SCENARIOS = Map.of(
+            "skins", AutoTestSkins::script,
             "core", AutoTestCore::script,
             "row_ammo", AutoTestRowAmmo::script,
             "offhand", AutoTestOffhand::script,
+            "inspect", () -> AutoTestInspect.script(gunsProperty()),
+            "reload_pose", () -> AutoTestReload.script(gunsProperty()),
             "tour", () -> AutoTestTour.script(gunsProperty()),
             "mp", AutoTestMultiplayer::script); // joins a dedicated server (the autotestMp run)
 

@@ -14,6 +14,8 @@ public final class KeyBindings {
      */
     private static final KeyMapping.Category CATEGORY = new KeyMapping.Category(ModernArmory.id("main"));
 
+    public static final KeyMapping INSPECT = new KeyMapping("key.modernarmory.inspect", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYBOARD, InputConstants.KEY_Y, CATEGORY);
     public static final KeyMapping RELOAD = new KeyMapping("key.modernarmory.reload", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYBOARD, InputConstants.KEY_R, CATEGORY);
     public static final KeyMapping FIRE_MODE = new KeyMapping("key.modernarmory.fire_mode", KeyConflictContext.IN_GAME,
@@ -26,6 +28,7 @@ public final class KeyBindings {
     static void register(RegisterKeyMappingsEvent event) {
         event.registerCategory(CATEGORY);
         event.register(DRONE_EXIT);
+        event.register(INSPECT);
         event.register(RELOAD);
         event.register(FIRE_MODE);
     }

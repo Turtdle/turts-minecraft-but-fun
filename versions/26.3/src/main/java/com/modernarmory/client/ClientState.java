@@ -68,6 +68,7 @@ public final class ClientState {
     /** Stop vanilla attack/use (block breaking, swinging) while a gun is in hand. */
     static void onInteraction(InputEvent.InteractionKeyMappingTriggered event) {
         if ((event.isAttack() || event.isUseItem()) && holdingGun(Minecraft.getInstance().player)) {
+            InspectPose.cancel();
             if (event.isAttack()) ShotPredictor.onAttackClick();
             event.setCanceled(true);
             event.setSwingHand(false);
@@ -106,9 +107,13 @@ public final class ClientState {
                 ClientPacketDistributor.sendToServer(new GunActionPayload(GunHandler.ACTION_RELOAD));
             }
         }
+        boolean modeChanged = false;
         while (KeyBindings.FIRE_MODE.consumeClick()) {
+            modeChanged = true;
             if (gun) ClientPacketDistributor.sendToServer(new GunActionPayload(GunHandler.ACTION_FIRE_MODE));
         }
+        InspectPose.tick(p, slot, gun && !trigger && !mc.options.keyUse.isDown() && !modeChanged
+                && aimProgress == 0 && ShotPredictor.canInspect());
     }
 
     static void onFov(ComputeFovModifierEvent event) {

@@ -8,6 +8,20 @@
 ## Turt's Minecraft But Fun
 
 <details>
+<summary>r34</summary>
+
+- Explore Sol Enclave, its city, patrols, houses and ravines. Meet the residents, find golden animals and ride a Pegasus. Look for Solarite, Mithril, new armor, scrolls and military gun cases.
+- Challenge the Solar Moose, Thor and Zeus, and the Noobmaster trio. The castle victory awards three heads and matching trophy stands.
+- Face Father Ender Dragon in the End. This update includes the Ender Crown, End Sword, dragon rematch changes and grave recovery in the End.
+- Summon the Starlight Maiden at her altar. She sings to heal nearby players and unfolds her wings during Moonrise. The familiar keeps its existing save ID.
+- Try the new mana potions, Potion Synthesizer, talismans and spells, including Jam Gun, Sunfall and Divine Chains. This release also updates familiar gear, inventory sorting and the extra inventory row.
+- Inspect your guns, see other players reload and collect weapon finishes for the AK-47, Anaconda, AWM, Desert Eagle, HK416 and USP. Sol residents use 23 bundled skins. See the skin credits in the jar and the Armory credits in the README.
+
+[View downloads](https://github.com/Turtdle/turts-minecraft-but-fun/releases/tag/v1.3.3-turtsfun.0.1.0-r34)
+
+</details>
+
+<details>
 <summary>r33</summary>
 
 - Familiar PvP starts off. Use the switch at the top of the Familiar Table to let your pets fight other players. Switching it off makes them drop player targets immediately. Your choice applies to all your familiars and survives death.

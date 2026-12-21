@@ -16,6 +16,16 @@ public final class ModDataComponents {
     public static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, ModernArmory.MODID);
 
+    /** A rolled finish stays on this stack through reloads, trading and reconnects. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> GUN_PATTERN =
+            COMPONENTS.registerComponentType("gun_pattern",
+                    b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /** A cosmetic only. Absence preserves the factory finish on existing guns. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> GUN_SKIN =
+            COMPONENTS.registerComponentType("gun_skin",
+                    b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
+
     /** Rounds currently loaded (magazine + chamber). Missing = fresh gun with a full magazine. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> AMMO =
             COMPONENTS.registerComponentType("ammo",

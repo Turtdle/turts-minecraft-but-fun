@@ -28,7 +28,10 @@ public final class GunPose {
         public HumanoidModel.ArmPose getArmPose(LivingEntity entity, InteractionHand hand, ItemStack stack) {
             if (hand != InteractionHand.MAIN_HAND) return null;
             // flashbanged: the free hand over the eyes, the gun held one-handed (FlashCover)
-            return FlashCover.progress(entity.getId()) > 0 ? FlashCover.ARM_POSE.getValue() : HumanoidModel.ArmPose.CROSSBOW_HOLD;
+            if (FlashCover.progress(entity.getId()) > 0) return FlashCover.ARM_POSE.getValue();
+            if (ReloadPose.progress(entity.getId(), stack) >= 0) return ReloadPose.ARM_POSE.getValue();
+            if (InspectPose.progress(entity.getId(), stack, 0) >= 0) return InspectPose.ARM_POSE.getValue();
+            return HumanoidModel.ArmPose.CROSSBOW_HOLD;
         }
     };
 

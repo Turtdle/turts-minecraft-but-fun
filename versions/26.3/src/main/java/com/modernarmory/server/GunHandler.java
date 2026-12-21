@@ -20,9 +20,13 @@ import com.modernarmory.mastery.MasteryHandler;
 import com.modernarmory.entity.BulletEntity;
 import com.modernarmory.network.GunStatePayload;
 import com.modernarmory.network.LocalSoundPayload;
+import com.modernarmory.gun.InspectClip;
+import com.modernarmory.network.InspectStep;
+import com.modernarmory.network.ReloadStep;
 import com.modernarmory.network.ShootPayload;
 import com.modernarmory.network.ShotAckPayload;
 import com.modernarmory.registry.ModSounds;
+import com.modernarmory.registry.ModPlayerData;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -59,6 +63,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class GunHandler {
     public static final int ACTION_RELOAD = 0;
     public static final int ACTION_FIRE_MODE = 1;
+    public static final int ACTION_INSPECT = 2;
+    public static final int ACTION_STOP_INSPECT = 3;
     /**
      * Shots a client may fire ahead of the cyclic rate, to absorb network jitter (packets arrive bunched);
      * over any longer stretch it can't beat the rate.
@@ -77,7 +83,6 @@ public final class GunHandler {
     private static final class State {
         boolean aiming;
         ReloadTask reload;
-        int reloadSlot = -1;
         /** Rounds that may be fired now (fire-rate limit), refilled at the gun's cyclic rate. */
         double credit = MAX_CREDIT;
         long creditNanos = System.nanoTime();
@@ -102,6 +107,11 @@ public final class GunHandler {
 
     public static void setInput(ServerPlayer player, boolean trigger, boolean aiming) {
         state(player).aiming = aiming;
+        if (trigger || aiming) stopInspect(player);
+    }
+
+    private static void stopInspect(ServerPlayer player) {
+        if (player.hasData(ModPlayerData.INSPECT)) player.removeData(ModPlayerData.INSPECT);
     }
 
     private static boolean infiniteAmmo(ServerPlayer player) {
@@ -111,6 +121,7 @@ public final class GunHandler {
     /** Tells the shooter's client the reload / ammo state it predicts with, if it changed (or {@code force}). */
     private static void sendState(ServerPlayer player, State s, boolean force) {
         boolean reloading = s.reloading(), infinite = infiniteAmmo(player);
+        if (!reloading && player.hasData(ModPlayerData.RELOAD_STEP)) player.removeData(ModPlayerData.RELOAD_STEP);
         if (!force && Boolean.valueOf(reloading).equals(s.sentReloading) && Boolean.valueOf(infinite).equals(s.sentInfinite)) return;
         s.sentReloading = reloading;
         s.sentInfinite = infinite;
@@ -125,7 +136,8 @@ public final class GunHandler {
         State s = state(player);
         int slot = player.getInventory().getSelectedSlot();
         ItemStack stack = player.getMainHandItem();
-        boolean ok = p.slot() == slot && stack.getItem() instanceof GunItem && player.isAlive() && !player.isSpectator();
+        boolean ok = p.slot() == slot && stack.getItem() instanceof GunItem && player.isAlive() && !player.isSpectator()
+                && !ModPlayerData.jammed(player);
         GunItem gun = ok ? (GunItem) stack.getItem() : null;
         if (ok && s.drawLeft > DRAW_GRACE_TICKS) ok = false; // still cocking the gun just pulled out
         if (ok && s.reloading()) {
@@ -143,6 +155,7 @@ public final class GunHandler {
         boolean infinite = infiniteAmmo(player);
         if (ok && gun.ammo(stack) <= 0 && !infinite) ok = false;
         if (ok) {
+            stopInspect(player);
             s.credit -= 1;
             fire(player, stack, gun, s, p);
             if (!infinite) gun.setAmmo(stack, gun.ammo(stack) - 1);
@@ -155,7 +168,15 @@ public final class GunHandler {
         ItemStack stack = player.getMainHandItem();
         if (!(stack.getItem() instanceof GunItem gun)) return;
         State s = state(player);
+        if (action != ACTION_INSPECT) stopInspect(player);
         switch (action) {
+            case ACTION_INSPECT -> {
+                if (!player.isAlive() || player.isSpectator() || s.aiming || s.reloading()
+                        || s.drawLeft > DRAW_GRACE_TICKS || player.hasData(ModPlayerData.INSPECT)
+                        || s.heldItem != gun || s.heldSlot != player.getInventory().getSelectedSlot() || !GunAnimations.hasId(stack)) return;
+                player.setData(ModPlayerData.INSPECT, new InspectStep(player, GeoItem.getId(stack), s.heldSlot,
+                        player.tickCount, InspectClip.of(gun.spec()).ticks()));
+            }
             case ACTION_RELOAD -> startReload(player, gun, s);
             case ACTION_FIRE_MODE -> {
                 if (s.reloading()) return;
@@ -186,7 +207,11 @@ public final class GunHandler {
     private static void tick(ServerPlayer player) {
         State s = state(player);
         ItemStack stack = player.getMainHandItem();
-        if (!(stack.getItem() instanceof GunItem gun) || player.isSpectator()) {
+        var inspect = player.getExistingDataOrNull(ModPlayerData.INSPECT);
+        if (inspect != null && (!inspect.active() || player.getInventory().getSelectedSlot() != inspect.slot()
+                || stack.getItem() != s.heldItem || !GunAnimations.hasId(stack)
+                || GeoItem.getId(stack) != inspect.instanceId())) stopInspect(player);
+        if (!(stack.getItem() instanceof GunItem gun) || player.isSpectator() || !player.isAlive()) {
             s.reload = null;
             s.heldSlot = -1; // put away: the next gun pulled out is cocked again
             s.heldItem = null;
@@ -201,8 +226,10 @@ public final class GunHandler {
                 startDraw(player, gun, stack, s);
             } else if (s.drawLeft > 0) s.drawLeft--;
             if (s.reloading()) {
-                if (player.getInventory().getSelectedSlot() != s.reloadSlot) s.reload = null; // switching weapons cancels the reload
-                else if (s.reload.tick()) s.reload = null;
+                // Replacing the weapon in the same slot also cancels the old feed task.
+                var step = player.getExistingDataOrNull(ModPlayerData.RELOAD_STEP);
+                if (step == null || slot != step.slot() || GeoItem.getId(stack) != step.instanceId()
+                        || s.reload.tick()) s.reload = null;
             }
         }
         sendState(player, s, false);
@@ -267,7 +294,6 @@ public final class GunHandler {
             ReloadTask task = gun.spec().feed().startReload(new Reloading(player, gun, player.getInventory().getSelectedSlot()));
             if (task != null) {
                 s.reload = task;
-                s.reloadSlot = player.getInventory().getSelectedSlot();
                 s.drawLeft = 0; // the reload chambers a round itself
             }
         }
@@ -328,6 +354,12 @@ public final class GunHandler {
             gunSound(player, sound, 1.0f, 1.0f / Math.max(0.5f, stats().reload()));
             if (restart) GunAnimations.restart(gun, player, stack(), animation);
             else GunAnimations.trigger(gun, player, stack(), animation);
+            boolean empty = GunAnimations.RELOAD_EMPTY.equals(animation);
+            boolean first = !player.hasData(ModPlayerData.RELOAD_STEP);
+            boolean last = gun.spec().feed() != com.modernarmory.gun.Feed.TUBE
+                    || loaded() + 1 >= gun.spec().feed().capacity(magazineSize(), loaded()) || available() <= 1;
+            player.setData(ModPlayerData.RELOAD_STEP, new ReloadStep(player, GeoItem.getId(stack()), slot,
+                    player.tickCount, reloadTicks(empty), empty, first, last));
         }
 
         @Override

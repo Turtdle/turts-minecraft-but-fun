@@ -25,7 +25,7 @@ final class GunCrosshair {
         if (p == null || mc.options.hideGui || !mc.options.getCameraType().isFirstPerson()) return;
         if (!(p.getMainHandItem().getItem() instanceof GunItem gun)) return;
         float aim = ClientState.aimProgress();
-        if (aim >= 0.99f) return;
+        if (aim >= 0.99f || InspectPose.localActive()) return;
 
         // A tight "+" at rest; it only opens up with movement (same extra spread the server adds
         // for walking / sprinting / airborne, shown as the ~68% cone).

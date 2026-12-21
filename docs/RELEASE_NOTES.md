@@ -8,6 +8,15 @@
 ## Turt's Minecraft But Fun
 
 <details>
+<summary>r35</summary>
+
+- Fixed a dedicated server crash on startup in r34. The gun case now opens its screen only on the client. All r34 gameplay and assets are included. Update clients and servers together.
+
+[View downloads](https://github.com/Turtdle/turts-minecraft-but-fun/releases/tag/v1.3.3-turtsfun.0.1.0-r35)
+
+</details>
+
+<details>
 <summary>r34</summary>
 
 - Explore Sol Enclave, its city, patrols, houses and ravines. Meet the residents, find golden animals and ride a Pegasus. Look for Solarite, Mithril, new armor, scrolls and military gun cases.

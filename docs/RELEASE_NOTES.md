@@ -8,6 +8,15 @@
 ## Turt's Minecraft But Fun
 
 <details>
+<summary>r36</summary>
+
+- Moon-Maiden now speaks when her domain opens and when she jumps. She has three Moonrise lines and five jump lines.
+
+[View downloads](https://github.com/Turtdle/turts-minecraft-but-fun/releases/tag/v1.3.3-turtsfun.0.1.0-r36)
+
+</details>
+
+<details>
 <summary>r35</summary>
 
 - Fixed a dedicated server crash on startup in r34. The gun case now opens its screen only on the client. All r34 gameplay and assets are included. Update clients and servers together.

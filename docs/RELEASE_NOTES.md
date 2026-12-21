@@ -8,6 +8,19 @@
 ## Turt's Minecraft But Fun
 
 <details>
+<summary>r37</summary>
+
+- Keep two guns in the hotbar and store as many as fit in your inventory. Heavy vests follow the same limit.
+- Sol military bases now have 100 soldiers across the grounds, upper floors and walls. Gunmen hide their nametags and skip Strength potions.
+- Snipers and marksmen engage at 128 blocks, rifles at 96 and other guns at 64. Close-range gunmen fire while advancing.
+- Sol guards can see Shroud wearers and spot players through glass.
+- Moon-Maiden is 10% bigger.
+
+[View downloads](https://github.com/Turtdle/turts-minecraft-but-fun/releases/tag/v1.3.3-turtsfun.0.1.0-r37)
+
+</details>
+
+<details>
 <summary>r36</summary>
 
 - Moon-Maiden now speaks when her domain opens and when she jumps. She has three Moonrise lines and five jump lines.

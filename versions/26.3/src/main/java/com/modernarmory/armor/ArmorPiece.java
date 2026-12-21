@@ -28,7 +28,7 @@ import net.minecraft.world.entity.EquipmentSlot;
  * @param slowdown    share of walking speed it costs (by weight)
  * @param noSprint    too heavy to sprint in
  * @param realGear    what it is in real life
- * @param extraGuns   extra guns it lets you carry (gun.GunCarry): a heavy load-bearing vest carries a third
+ * @param extraGuns   legacy load-bearing rating used to identify heavy vests for the movement penalty
  */
 public record ArmorPiece(String id, String name, String model, EquipmentSlot slot, Set<BodyZone> covers, ArmorLevel level,
                          float blunt, double massKg, int durability, int defense, float toughness, double slowdown,

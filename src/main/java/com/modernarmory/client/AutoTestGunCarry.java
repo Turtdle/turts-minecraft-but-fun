@@ -18,11 +18,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 
-/**
- * Gun carry limit ("guncarry" section), in survival: three guns with no vest leaves two (one dropped); in an IOTV
- * three stay, and two long guns slow you down; a fourth gun at your feet isn't picked up; taking the vest off drops
- * one and lifts the slowdown. Then the inventory with the gun highlight on is photographed.
- */
+/** Survival hotbar, storage, pickup and heavy-vest checks. */
 final class AutoTestGunCarry {
     static final int LENGTH = 130;
     private static volatile boolean a, b, c, d;
@@ -38,30 +34,30 @@ final class AutoTestGunCarry {
         at(t0 + 4, () -> { cmd("give @s turtsarmory:m4"); cmd("give @s turtsarmory:m590"); cmd("give @s turtsarmory:glock17"); });
         at(t0 + 30, () -> server(sp -> {
             int n = GunCarry.count(sp), dropped = guns(sp);
-            a = n == 2 && dropped >= 1;
+            a = n == 2 && dropped == 0 && stored(sp) == 1;
             la = "no vest: carrying " + n + "/" + GunCarry.limit(sp) + ", " + dropped + " dropped";
         }));
-        // 2) in an IOTV: three, and two long guns slow you
+        // 2) in an IOTV: two hotbar guns, and two long guns slow you
         at(t0 + 32, () -> { cmd("kill @e[type=item]"); cmd("clear @s"); });
         at(t0 + 34, () -> server(sp -> sp.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.kevlar().get("iotv").get()))));
         at(t0 + 36, () -> { cmd("give @s turtsarmory:m4"); cmd("give @s turtsarmory:m590"); cmd("give @s turtsarmory:glock17"); });
         at(t0 + 60, () -> server(sp -> {
             int n = GunCarry.count(sp);
-            b = n == 3 && guns(sp) == 0 && GunCarry.loaded(sp);
+            b = n == 2 && stored(sp) == 1 && guns(sp) == 0 && GunCarry.loaded(sp);
             lb = "IOTV: carrying " + n + "/" + GunCarry.limit(sp) + ", main arms " + GunCarry.mainArms(sp) + ", slowed " + GunCarry.loaded(sp);
         }));
-        // 3) a fourth gun at your feet stays there
+        // 3) a fourth gun goes into storage
         at(t0 + 62, () -> cmd("summon item ~ ~ ~ {Item:{id:\"turtsarmory:mp5\",count:1},PickupDelay:0s}"));
         at(t0 + 90, () -> server(sp -> {
             int n = GunCarry.count(sp), left = guns(sp);
-            c = n == 3 && left == 1;
+            c = n == 2 && stored(sp) == 2 && left == 0;
             lc = "fourth gun at feet: carrying " + n + ", " + left + " still on the ground";
         }));
-        // 4) vest off: one drops, no slowdown
+        // 4) vest off: all guns stay, no slowdown
         at(t0 + 92, () -> server(sp -> { killItems(sp); sp.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY); }));
         at(t0 + 110, () -> server(sp -> {
             int n = GunCarry.count(sp);
-            d = n == 2 && guns(sp) >= 1 && !GunCarry.loaded(sp);
+            d = n == 2 && stored(sp) == 2 && guns(sp) == 0 && !GunCarry.loaded(sp);
             ld = "vest off: carrying " + n + "/" + GunCarry.limit(sp) + ", slowed " + GunCarry.loaded(sp);
             ModernArmory.LOGGER.info("[autotest] guncarry: {}; {}; {}; {} -> {}", la, lb, lc, ld, a && b && c && d ? "PASS" : "FAIL");
         }));
@@ -72,6 +68,13 @@ final class AutoTestGunCarry {
             GunSlotHighlight.forceActive = false; Minecraft.getInstance().setScreen(null);
             cmd("clear @s"); cmd("kill @e[type=item]"); cmd("effect clear @s"); cmd("gamemode creative");
         });
+    }
+
+    private static int stored(ServerPlayer player) {
+        int guns = 0;
+        for (int i = 9; i < 36; i++)
+            if (player.getInventory().getItem(i).getItem() instanceof GunItem) guns++;
+        return guns;
     }
 
     /** Gun items lying on the ground near the player. */

@@ -108,7 +108,7 @@ final class AutoTestMultiplayer {
             check("IOTV worn (equipment synced)", mc.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).getItem()
                     instanceof com.modernarmory.armor.KevlarWearable, "");
             int n = GunCarry.count(mc.player);
-            check("heavy vest carries 3 guns", n == 3, n + " guns");
+            check("heavy vest keeps two hotbar guns", n == 2, n + " guns");
             check("two long guns in a heavy vest slow you (synced attribute)", GunCarry.loaded(mc.player), "");
         });
         at(372, () -> { select(0); look(180, 0); mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT); });
@@ -116,7 +116,7 @@ final class AutoTestMultiplayer {
         at(387, () -> { mc.options.setCameraType(CameraType.FIRST_PERSON); cmd("item replace entity @s armor.chest with air"); });
         at(420, () -> {
             int n = GunCarry.count(mc.player);
-            check("vest off: back to 2 guns (server dropped one)", n == 2, n + " guns");
+            check("vest off: two hotbar guns", n == 2, n + " guns");
             check("vest off: no slowdown", !GunCarry.loaded(mc.player), "");
         });
         at(422, () -> {

@@ -36,7 +36,7 @@ public final class GunSlotHighlight {
             box(g, s.x, s.y);
         }
         int count = GunCarry.count(player), limit = GunCarry.limit(player);
-        g.drawString(Minecraft.getInstance().font, "Guns " + count + "/" + limit, 8, -10, count > limit ? 0xFFFF5555 : 0xFFFFE08A, true);
+        g.drawString(Minecraft.getInstance().font, "Hotbar guns " + count + "/" + limit, 8, -10, count > limit ? 0xFFFF5555 : 0xFFFFE08A, true);
     }
 
     static void box(GuiGraphics g, int x, int y) {

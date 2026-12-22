@@ -8,6 +8,16 @@
 ## Turt's Minecraft But Fun
 
 <details>
+<summary>r40</summary>
+
+- Gunmen no longer give up when you break line of sight. They follow you for 3 seconds, then search where they last saw you for up to 30 seconds. If you leave the base, they hold position and aim at the spot where you disappeared.
+- Every chest in a Sol military compound now has three stacks of ammo, and each compound has every ammo type. This only applies to newly generated compounds.
+
+[Download r40](https://github.com/Turtdle/turts-minecraft-but-fun/releases/tag/v1.3.3-turtsfun.0.1.0-r40)
+
+</details>
+
+<details>
 <summary>r39</summary>
 
 - Sol City and its military compound are rebuilt in white quartz and gold.

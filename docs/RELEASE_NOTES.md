@@ -8,6 +8,17 @@
 ## Turt's Minecraft But Fun
 
 <details>
+<summary>r38</summary>
+
+- Moon-Maiden returns when her owner reconnects. Her domain spans 576 blocks and buffs only her owner. She is now 8.5% larger than her original size.
+- Sol City has 60 additional wall guards carrying M4A1s, HK416s and AK-47s.
+- Fixed unintended gunfire while holding a spell.
+
+[Download r38](https://github.com/Turtdle/turts-minecraft-but-fun/releases/tag/v1.3.3-turtsfun.0.1.0-r38)
+
+</details>
+
+<details>
 <summary>r37</summary>
 
 - Keep two guns in the hotbar and store as many as fit in your inventory. Heavy vests follow the same limit.

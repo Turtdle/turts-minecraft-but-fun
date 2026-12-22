@@ -8,6 +8,22 @@
 ## Turt's Minecraft But Fun
 
 <details>
+<summary>r39</summary>
+
+- Sol City and its military compound are rebuilt in white quartz and gold.
+- Each military compound now has 5 to 9 gun cases, 7 on average.
+- Moon-Maiden has a corrected Moonrise animation, wider wings and glowing violet eyes.
+- Andúril's Moon Blessing gives +200% attack speed for 15 seconds and 10% more spell damage, and restores 10% of maximum mana when it starts.
+- Sol guards chase around cover and up buildings, and can bridge gaps with temporary cobblestone.
+- Meadows, temple summits and Noobmaster castles now repeat across the Sol Enclave.
+- Updated Sol skies.
+- The new city and sites only appear in newly generated parts of the Sol Enclave.
+
+[Download r39](https://github.com/Turtdle/turts-minecraft-but-fun/releases/tag/v1.3.3-turtsfun.0.1.0-r39)
+
+</details>
+
+<details>
 <summary>r38</summary>
 
 - Moon-Maiden returns when her owner reconnects. Her domain spans 576 blocks and buffs only her owner. She is now 8.5% larger than her original size.

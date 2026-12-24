@@ -8,6 +8,16 @@
 ## Turt's Minecraft But Fun
 
 <details>
+<summary>r41</summary>
+
+- Sol gunmen now give off a brief orange muzzle flash with each shot. You can spot it at long range, even with particles off.
+- All seven Sol scrolls have new visual effects. Afterimage now leaves a translucent yellow copy of your skin, including the outer layers you have turned on.
+
+[Download r41](https://github.com/Turtdle/turts-minecraft-but-fun/releases/tag/v1.3.3-turtsfun.0.1.0-r41)
+
+</details>
+
+<details>
 <summary>r40</summary>
 
 - Gunmen no longer give up when you break line of sight. They follow you for 3 seconds, then search where they last saw you for up to 30 seconds. If you leave the base, they hold position and aim at the spot where you disappeared.

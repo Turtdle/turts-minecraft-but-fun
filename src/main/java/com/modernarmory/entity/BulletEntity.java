@@ -100,6 +100,14 @@ public class BulletEntity extends Projectile implements IEntityWithComplexSpawn 
      * more collapsing into it, so a shot at a nearby wall shows its tracer too.
      */
     private int stoppedTicks;
+    /** Fired by a gun, not a fragment of an explosion. Synced: clients aren't told the gun's id. */
+    private boolean fromGun;
+    /** Fired by an NPC rather than a real player: drawn as a bright line that stays a moment (HostileTracer). Synced at spawn. */
+    private boolean hostile;
+    /** How long an NPC's bullet stays, spent and harmless, after it stops, so its line can fade (ticks). */
+    public static final int LINGER = 8;
+    /** Metres flown when it last changed direction (a bounce), so the line doesn't run straight back past the bounce. */
+    private double legStart;
     private String gunId;
     private boolean lastHeadshot;
     /** Server: ticks to rewind targets by (lag compensation, LagCompensation); 0 = test them where they are. */
@@ -146,6 +154,8 @@ public class BulletEntity extends Projectile implements IEntityWithComplexSpawn 
         BulletEntity b = new BulletEntity(ModEntities.BULLET.get(), level);
         b.setOwner(shooter);
         b.gunId = gunId;
+        b.fromGun = gunId != null;
+        b.hostile = gunId != null && (!(shooter instanceof Player) || shooter instanceof net.neoforged.neoforge.common.util.FakePlayer);
         if (tracer != null) {
             b.tracerRgb = tracer.rgb();
             b.tracerBurnout = tracer.burnoutM();
@@ -187,7 +197,7 @@ public class BulletEntity extends Projectile implements IEntityWithComplexSpawn 
         super.tick();
         prevDistance = distance;
         if (stoppedTicks > 0) { // client: drawn reaching the impact last tick; now it collapses into it, then goes
-            if (++stoppedTicks > 2) this.discard();
+            if (++stoppedTicks > (hostile ? LINGER + 1 : 2)) this.discard();
             return;
         }
         if (this.tickCount > MAX_LIFE_TICKS) {
@@ -198,7 +208,8 @@ public class BulletEntity extends Projectile implements IEntityWithComplexSpawn 
         for (int i = 0; i < SUBSTEPS; i++) {
             pos = step(pos);
             if (pos == null) {
-                if (level().isClientSide && endPos != null) {
+                // the server keeps an NPC's spent bullet as long, or clients would lose its line at once
+                if ((level().isClientSide || hostile) && endPos != null) {
                     this.setPos(endPos); // keep the velocity: the streak still points along the flight
                     stoppedTicks = 1;
                     return;
@@ -238,7 +249,9 @@ public class BulletEntity extends Projectile implements IEntityWithComplexSpawn 
         Vec3 next = pos.add(dir.scale(along)).add(0, -0.5 * GRAVITY * DT * DT, 0);
         velocity = dir.scale(newSpeed).add(0, -GRAVITY * DT, 0);
 
-        return trace(pos, next);
+        Vec3 reached = trace(pos, next);
+        if (velocity.dot(dir) < 0.999 * velocity.length()) legStart = distance;
+        return reached;
     }
 
     /** Ray-trace pos -> next, resolving hits. Returns where the bullet ends up, or null if stopped. */
@@ -410,7 +423,9 @@ public class BulletEntity extends Projectile implements IEntityWithComplexSpawn 
     @Override
     protected boolean canHitEntity(Entity target) {
         if (alreadyHit.contains(target.getId())) return false;
-        if (gunId == null && target == getOwner()) return target.canBeHitByProjectile();
+        if (!fromGun && target == getOwner()) return target.canBeHitByProjectile();
+        // The shooter you see stands a few ticks behind the real one, often right in the line of fire.
+        if (level().isClientSide && bounces == 0 && target == getOwner()) return false;
         return super.canHitEntity(target);
     }
 
@@ -537,6 +552,21 @@ public class BulletEntity extends Projectile implements IEntityWithComplexSpawn 
         return stoppedTicks >= 2 ? 1 - partialTick : 1;
     }
 
+    /** An NPC's gunfire, drawn by HostileTracer. */
+    public boolean hostile() {
+        return hostile;
+    }
+
+    /** Metres flown at this frame since the gun or the last bounce. */
+    public double leg(float partialTick) {
+        return Math.max(0, distance(partialTick) - legStart);
+    }
+
+    /** How bright an NPC's line is: 1 in flight, then fading out over {@link #LINGER} ticks. */
+    public float lingerShare(float partialTick) {
+        return stoppedTicks == 0 ? 1 : Mth.clamp(1 - (stoppedTicks - 1 + partialTick) / LINGER, 0, 1);
+    }
+
     /** Client: ticks since the bullet stopped (0 = still flying). */
     public int stoppedTicks() {
         return stoppedTicks;
@@ -569,6 +599,8 @@ public class BulletEntity extends Projectile implements IEntityWithComplexSpawn 
         buf.writeDouble(ricochet.maxGrazeDeg());
         buf.writeDouble(ricochet.speedKept());
         buf.writeDouble(ricochet.speedKeptMax());
+        buf.writeBoolean(hostile);
+        buf.writeBoolean(fromGun);
     }
 
     @Override
@@ -583,6 +615,8 @@ public class BulletEntity extends Projectile implements IEntityWithComplexSpawn 
         int maxBounces = buf.readVarInt();
         ricochet = new com.modernarmory.ballistics.Ricochet(maxBounces >= 1_000_000 ? Integer.MAX_VALUE : maxBounces,
                 buf.readDouble(), buf.readDouble(), buf.readDouble());
+        hostile = buf.readBoolean();
+        fromGun = buf.readBoolean();
         if (ownerId >= 0) setOwner(level().getEntity(ownerId));
         tracerOffset = ClientAccess.tracerOffset(getOwner(), velocity);
         setDeltaMovement(velocity.scale(TICK));

@@ -44,6 +44,9 @@ public class BulletRenderer extends EntityRenderer<BulletEntity, BulletRenderer.
         double flown;
         Vec3 offset = Vec3.ZERO;
         int glow = -1;
+        boolean hostile;
+        double leg;
+        float share;
     }
 
     public BulletRenderer(EntityRendererProvider.Context ctx) {
@@ -65,6 +68,9 @@ public class BulletRenderer extends EntityRenderer<BulletEntity, BulletRenderer.
         super.extractRenderState(bullet, state, partialTick);
         Vec3 vel = bullet.velocity();
         double speed = vel.length();
+        state.hostile = bullet.hostile();
+        state.leg = bullet.leg(partialTick);
+        state.share = bullet.lingerShare(partialTick);
         if (speed < 1) {
             state.trailLength = 0;
             return;
@@ -76,12 +82,16 @@ public class BulletRenderer extends EntityRenderer<BulletEntity, BulletRenderer.
         state.glow = bullet.tracerGlow(); // -1: ball round, or the tracer has burnt out
         state.offset = bullet.tracerOffset();
         state.trailLength = (float) Mth.clamp(state.flown - 0.8, 0, state.glow >= 0 ? TRACER_TRAIL : MAX_TRAIL) // hide the first metre
-                * bullet.trailShare(partialTick);
+                * (state.hostile ? 1 : bullet.trailShare(partialTick));
     }
 
     @Override
     public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
-        if (state.trailLength > 0.01f) {
+        if (state.hostile && state.trailLength > 0.01f) {
+            Vec3 eye = camera.pos.subtract(state.x, state.y, state.z);
+            collector.submitCustomGeometry(poseStack, RenderTypes.debugQuads(), (pose, vc) -> HostileTracer.draw(vc, pose, state.direction,
+                    state.flown, state.leg, state.offset, eye, state.share, state.glow >= 0 ? state.glow : HostileTracer.RGB));
+        } else if (state.trailLength > 0.01f) {
             // the true path starts at the eye; the visible tracer starts at the muzzle and merges into the path
             // (TracerOrigin): each end of the streak is shifted by the muzzle offset left at its distance
             float length = state.trailLength;

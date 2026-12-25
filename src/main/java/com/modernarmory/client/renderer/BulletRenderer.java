@@ -53,6 +53,13 @@ public class BulletRenderer extends EntityRenderer<BulletEntity> {
         // distance flown up to this frame (interpolated like the entity position; a bullet that stopped
         // short of a whole tick's flight reaches its impact, then its streak collapses into it)
         double flown = bullet.distance(partialTick);
+        if (bullet.hostile()) {
+            int rgb = bullet.tracerGlow();
+            HostileTracer.draw(buffers.getBuffer(RenderType.debugQuads()), poseStack.last(), dir, flown, bullet.leg(partialTick), bullet.tracerOffset(),
+                    Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().subtract(bullet.getPosition(partialTick)),
+                    bullet.lingerShare(partialTick), rgb >= 0 ? rgb : HostileTracer.RGB);
+            return;
+        }
         int glow = bullet.tracerGlow(); // -1: ball round, or the tracer has burnt out
         boolean tracer = glow >= 0;
         float length = (float) Mth.clamp(flown - 0.8, 0, tracer ? TRACER_TRAIL : MAX_TRAIL) // hide the first metre

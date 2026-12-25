@@ -8,6 +8,26 @@
 ## Turt's Minecraft But Fun
 
 <details>
+<summary>r42</summary>
+
+- Four new dragons, each with its own lair, compass, weapon and spell scroll. Each kill drops the scroll or the weapon, 50/50. Lairs only appear in newly generated land.
+  - **Frost Dragon:** frozen craters in ice spikes and snowy plains. Ice Glaive and Blizzard.
+  - **Earth Dragon:** sunken arenas in the badlands. Stone Greathammer and Stone Spikes.
+  - **Wind Dragon:** broken sky shrines on stony peaks. Wind Blades, which can parry, and Cyclone.
+  - **Nature Dragon:** overgrown ruins in dark forests. Thorn Whip, which poisons, and Strangling Vines.
+- The new dragons use borrowed sounds and the Fire Dragon's music for now.
+- Seven craftable whips: leather, stone, copper, iron, golden, diamond and netherite.
+- Bullets from NPCs now leave a bright orange line back to the shooter that fades in about half a second. Fixed most of their tracers vanishing at the muzzle.
+- The Book of Monsters has leaderboards on servers and open LAN worlds: monsters found, total kills, boss kills and kills of any one monster. Join once after updating to appear.
+- Dying in the Father Ender Dragon's first phase now makes you spectate, as in the rest of the fight.
+- Fixed the flail lagging when you slam it.
+- On 26.3, the Book of Monsters now shows hostile monsters in Peaceful.
+
+[Download r42](https://github.com/Turtdle/turts-minecraft-but-fun/releases/tag/v1.3.3-turtsfun.0.1.0-r42)
+
+</details>
+
+<details>
 <summary>r41</summary>
 
 - Sol gunmen now give off a brief orange muzzle flash with each shot. You can spot it at long range, even with particles off.

@@ -8,6 +8,19 @@
 ## Turt's Minecraft But Fun
 
 <details>
+<summary>r43</summary>
+
+- The Frost, Earth, Wind and Nature Dragons have their own music. Their attacks, weapons and spells have new sounds.
+- New craftable Grappling Hook. Right-click to fire it up to 32 blocks and it reels you to whatever block it grabs.
+  - Hang as long as you like. Jump or right-click to let go with a hop, or sneak to drop.
+  - It lasts 250 grapples and repairs with iron ingots. Misses are free.
+  - Recipe: three iron ingots, a tripwire hook and a lead.
+
+[Download r43](https://github.com/Turtdle/turts-minecraft-but-fun/releases/tag/v1.3.3-turtsfun.0.1.0-r43)
+
+</details>
+
+<details>
 <summary>r42</summary>
 
 - Four new dragons, each with its own lair, compass, weapon and spell scroll. Each kill drops the scroll or the weapon, 50/50. Lairs only appear in newly generated land.

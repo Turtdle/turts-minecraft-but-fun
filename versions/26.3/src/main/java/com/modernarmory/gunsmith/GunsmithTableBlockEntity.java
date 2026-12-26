@@ -28,6 +28,8 @@ public class GunsmithTableBlockEntity extends BlockEntity {
     public static final int OUTPUT = Blueprint.CELLS, SLOTS = Blueprint.CELLS + 1;
     /** Data slots shared with the Craft menu: work done (ticks), blueprint index (-1 = none). */
     public static final int DATA_PROGRESS = 0, DATA_RECIPE = 1, DATA_COUNT = 2;
+    /** Vanilla saves a slot's number in one byte, so the slots are saved in pages of this many. */
+    private static final int PAGE = 256;
 
     private final SimpleContainer items = new SimpleContainer(SLOTS) {
         @Override
@@ -247,12 +249,29 @@ public class GunsmithTableBlockEntity extends BlockEntity {
 
     // ---- saving -----------------------------------------------------------------------------
 
+    /**
+     * Tables saved before the pages existed wrapped the output's number round to a grid cell (1.21.1). Put a
+     * finished item found there back in the output.
+     */
+    private void rescueOutput() {
+        Blueprint b = blueprint();
+        int wrapped = OUTPUT % PAGE;
+        ItemStack st = items.getItem(wrapped);
+        if (b == null || st.isEmpty() || !items.getItem(OUTPUT).isEmpty() || !st.is(b.resultStack().getItem())) return;
+        Ingredient want = b.ingredient(wrapped);
+        if (want != null && want.test(st)) return;
+        items.setItem(wrapped, ItemStack.EMPTY);
+        items.setItem(OUTPUT, st);
+    }
+
     @Override
     protected void saveAdditional(ValueOutput tag) { // 26.x: ValueOutput / ValueInput instead of CompoundTag
         super.saveAdditional(tag);
-        NonNullList<ItemStack> list = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
-        for (int i = 0; i < SLOTS; i++) list.set(i, items.getItem(i));
-        ContainerHelper.saveAllItems(tag, list);
+        for (int from = 0; from < SLOTS; from += PAGE) {
+            NonNullList<ItemStack> list = NonNullList.withSize(Math.min(PAGE, SLOTS - from), ItemStack.EMPTY);
+            for (int i = 0; i < list.size(); i++) list.set(i, items.getItem(from + i));
+            ContainerHelper.saveAllItems(from == 0 ? tag : tag.child("Slots" + from), list);
+        }
         Blueprint b = blueprint();
         if (b != null) tag.putString("Blueprint", b.id()); // by item id: survives the list changing between versions
         tag.putInt("Progress", progress);
@@ -261,10 +280,13 @@ public class GunsmithTableBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(ValueInput tag) {
         super.loadAdditional(tag);
-        NonNullList<ItemStack> list = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
-        ContainerHelper.loadAllItems(tag, list);
-        for (int i = 0; i < SLOTS; i++) items.setItem(i, list.get(i));
+        for (int from = 0; from < SLOTS; from += PAGE) {
+            NonNullList<ItemStack> list = NonNullList.withSize(Math.min(PAGE, SLOTS - from), ItemStack.EMPTY);
+            ContainerHelper.loadAllItems(from == 0 ? tag : tag.childOrEmpty("Slots" + from), list);
+            for (int i = 0; i < list.size(); i++) items.setItem(from + i, list.get(i));
+        }
         recipe = tag.getString("Blueprint").map(GunsmithingRecipes::indexOf).orElse(-1);
         progress = tag.getIntOr("Progress", 0);
+        rescueOutput();
     }
 }

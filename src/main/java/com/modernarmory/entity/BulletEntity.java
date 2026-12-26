@@ -619,6 +619,7 @@ public class BulletEntity extends Projectile implements IEntityWithComplexSpawn 
         fromGun = buf.readBoolean();
         if (ownerId >= 0) setOwner(level().getEntity(ownerId));
         tracerOffset = ClientAccess.tracerOffset(getOwner(), velocity);
+        if (fromGun && tickCount <= 1) ClientAccess.gunShot(getOwner()); // just fired, not one that flew into view
         setDeltaMovement(velocity.scale(TICK));
         updateRotation();
         this.xRotO = getXRot();

@@ -196,6 +196,7 @@ public final class ShotPredictor {
         sent++;
 
         ClientState.onOwnShot(plan.kick(), plan.side(), offset); // recoil and muzzle flash
+        Casings.onOwnShot(p, gun, stack, offset); // the spent case
         SoundSet sounds = spec.sounds();
         ClientState.playOwnSound((stats.suppressed() ? sounds.fireSuppressed() : sounds.fire()).get(), 1.0f, plan.soundPitch(), offset);
         // manual action (bolt / pump) sound only in a manual mode (the SPAS-12 also fires semi-auto)

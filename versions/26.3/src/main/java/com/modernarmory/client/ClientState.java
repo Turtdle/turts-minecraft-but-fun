@@ -201,6 +201,11 @@ public final class ClientState {
         return aimProgress;
     }
 
+    /** The same at a moment within the coming tick (0-1), as onRenderHand draws the gun. */
+    static float aimProgress(float partial) {
+        return Mth.lerp(partial, prevAimProgress, aimProgress);
+    }
+
     /** The held gun's current sight picture (its fitted optic), or null when not holding a gun. */
     public static GunView heldView() {
         LocalPlayer p = Minecraft.getInstance().player;

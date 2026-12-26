@@ -8,6 +8,30 @@
 ## Turt's Minecraft But Fun
 
 <details>
+<summary>r44</summary>
+
+- Bug fixes:
+  - The Gunsmith Table no longer loses its finished item.
+  - A right-click throw of the Wind Blades lands all six before it knocks the target back. New kunai look, held in front of you.
+  - Parrying with the Solar Antler Staff is now easy to see.
+  - Sol guards spread out again after a long shot.
+  - No more wall around the starting valley in Sol Enclave.
+  - Extra hearts stack on one row, with the number of layers next to it.
+  - Scrolls are used up when they teach you a spell. Reading one you already know keeps it.
+  - The Frost Dragon's feet match its walk, dark weapon icons are lit, and Blizzard, Cyclone, Stone Spikes and Strangling Vines have their own icons.
+  - The creative tab is sorted again.
+- Press M for a map that fills itself in as you explore.
+- Whips hit twice, going out and snapping back, with a longer and wider reach. Damage per swing is the same.
+- Guns drop bullet casings that lie on the ground for a minute.
+- Sol mages and healers use the dragon and Sol spells.
+- The Solar Antler Staff has a new shine.
+- After Sol Enclave is reset, old Sol waypoints leave your menu by themselves.
+
+[Download r44](https://github.com/Turtdle/turts-minecraft-but-fun/releases/tag/v1.3.3-turtsfun.0.1.0-r44)
+
+</details>
+
+<details>
 <summary>r43</summary>
 
 - The Frost, Earth, Wind and Nature Dragons have their own music. Their attacks, weapons and spells have new sounds.

@@ -83,6 +83,7 @@ final class AutoTestGunsmithing {
             check("after 15 s of work an M4 is waiting", out.getItem() == item("m4"), out.toString());
             check("the materials were used up", menu() != null && empty(menu()), "");
         });
+        at(t0 + 381, () -> onServer(AutoTestGunsmithing::checkSaving));
         at(t0 + 382, () -> shot("gunsmith_done"));
         at(t0 + 384, () -> Minecraft.getInstance().gameMode.handleInventoryMouseClick(menu().containerId, GunsmithCraftMenu.OUTPUT_SLOT, 0,
                 ClickType.QUICK_MOVE, Minecraft.getInstance().player));
@@ -229,6 +230,21 @@ final class AutoTestGunsmithing {
             if (want != null && !want.test(menu().cell(cell))) n++;
         }
         return n;
+    }
+
+    /** The waiting gun is past slot 255, where vanilla's one-byte slot numbers wrap round. Fill the grid too. */
+    private static void checkSaving(ServerPlayer sp) {
+        var table = table(sp);
+        var full = new GunsmithTableBlockEntity(table.getBlockPos(), table.getBlockState());
+        full.items().setItem(GunsmithTableBlockEntity.OUTPUT, new ItemStack(item("m4")));
+        for (int i = 0; i < Blueprint.CELLS; i++) full.items().setItem(i, new ItemStack(Items.REDSTONE, 1 + i % 64));
+        var access = sp.serverLevel().registryAccess();
+        var back = new GunsmithTableBlockEntity(table.getBlockPos(), table.getBlockState());
+        back.loadWithComponents(full.saveWithoutMetadata(access), access);
+        int wrong = 0;
+        for (int i = 0; i < GunsmithTableBlockEntity.SLOTS; i++) if (!ItemStack.matches(full.items().getItem(i), back.items().getItem(i))) wrong++;
+        check("a finished gun and every grid cell survive a restart", back.items().getItem(GunsmithTableBlockEntity.OUTPUT).is(item("m4")) && wrong == 0,
+                "output " + back.items().getItem(GunsmithTableBlockEntity.OUTPUT) + ", " + wrong + " slots differ");
     }
 
     private static boolean empty(GunsmithCraftMenu m) {

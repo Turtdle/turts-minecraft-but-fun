@@ -67,6 +67,9 @@ public class ModernArmoryClient {
         com.modernarmory.entity.BulletImpacts.setListener(BulletHoles::add); // bullet holes (client.BulletHoles)
         NeoForge.EVENT_BUS.addListener(BulletHoles::render);
         NeoForge.EVENT_BUS.addListener(BulletHoles::tick);
+        NeoForge.EVENT_BUS.addListener(Casings::render); // spent cartridge cases (client.Casings)
+        NeoForge.EVENT_BUS.addListener(Casings::tick); // after ClientState::onClientTick, which fires our shots
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, CasingPort::onComputeFov);
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
             e.registerEntityRenderer(ModEntities.TURRET_SEAT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
             e.registerBlockEntityRenderer(com.modernarmory.registry.ModBlockEntities.LASER_TURRET.get(),

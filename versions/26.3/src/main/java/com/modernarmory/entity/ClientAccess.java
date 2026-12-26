@@ -21,5 +21,10 @@ final class ClientAccess {
         if (FMLEnvironment.getDist().isClient()) com.modernarmory.client.ShotPredictor.addPredicted(bullet);
     }
 
+    /** Someone else's gun fired a bullet that has just arrived here: its spent case (client.Casings). */
+    static void gunShot(net.minecraft.world.entity.Entity shooter) {
+        if (FMLEnvironment.getDist().isClient()) com.modernarmory.client.Casings.onBullet(shooter);
+    }
+
     private ClientAccess() {}
 }

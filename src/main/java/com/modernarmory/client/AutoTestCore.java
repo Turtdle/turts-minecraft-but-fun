@@ -364,7 +364,9 @@ final class AutoTestCore {
         AutoTestDraw.script(DRAW_START);
         // guns and attachments are made at the Gunsmith Table
         AutoTestGunsmithing.script(GUNSMITHING_START);
-        at(GUNSMITHING_START + AutoTestGunsmithing.LENGTH + 2, AutoTest::finish);
+        // spent cartridge cases: one per shot, timing, settling, limits
+        AutoTestCasings.script(CASINGS_START);
+        at(CASINGS_START + AutoTestCasings.LENGTH + 2, AutoTest::finish);
     }
 
     private AutoTestCore() {}
@@ -483,6 +485,7 @@ final class AutoTestCore {
     private static final int LEGACYID_START = SELFFRAG_START + AutoTestSelfFrag.LENGTH + 10;
     private static final int DRAW_START = LEGACYID_START + AutoTestLegacyId.LENGTH + 10;
     private static final int GUNSMITHING_START = DRAW_START + AutoTestDraw.LENGTH + 10;
+    private static final int CASINGS_START = GUNSMITHING_START + AutoTestGunsmithing.LENGTH + 10;
 
     static final java.util.List<AutoTest.Section> SECTIONS = java.util.List.of(
             new AutoTest.Section("range", 20, 360, () -> {}),                 // FP idle/aim/fire/reload, third person, impacts
@@ -529,7 +532,8 @@ final class AutoTestCore {
             new AutoTest.Section("selffrag", SELFFRAG_START, SELFFRAG_START + AutoTestSelfFrag.LENGTH, AutoTestCore::baseSetup), // your own frag hurts you
             new AutoTest.Section("legacyid", LEGACYID_START, LEGACYID_START + AutoTestLegacyId.LENGTH, AutoTestCore::baseSetup), // old worlds still load
             new AutoTest.Section("draw", DRAW_START, DRAW_START + AutoTestDraw.LENGTH, AutoTestCore::baseSetup), // cocked when pulled out
-            new AutoTest.Section("gunsmithing", GUNSMITHING_START, GUNSMITHING_START + AutoTestGunsmithing.LENGTH, AutoTestCore::baseSetup)); // making guns at the table
+            new AutoTest.Section("gunsmithing", GUNSMITHING_START, GUNSMITHING_START + AutoTestGunsmithing.LENGTH, AutoTestCore::baseSetup), // making guns at the table
+            new AutoTest.Section("casings", CASINGS_START, CASINGS_START + AutoTestCasings.LENGTH, AutoTestCore::baseSetup)); // spent cartridge cases
 
     /** Bullets the client is simulating right now (tracer test). */
     private static void logBullets() {
